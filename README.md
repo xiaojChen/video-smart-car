@@ -27,9 +27,12 @@ the car from your phone while watching its live camera.
 | Folder | What's inside |
 |---|---|
 | `tutorials/00-zero-to-one/` | Main tutorial: features and modules, assembly, wiring, tool setup, flashing, first drive, FAQ, safety notes |
-| `tutorials/unit5/` | Advanced lesson 5.3: connect the car through your home WiFi or a phone hotspot |
+| `tutorials/unit4/` | Lesson 4.3: write your own line-following program (`tutorials/code/l4_3_line/`) |
+| `tutorials/unit5/` | Lesson 5.2: phone control and first-person driving; lesson 5.3: connect through your home WiFi or a phone hotspot |
 | `tutorials/media/` | Tutorial images |
 | `pdf/` | Printable PDF of the main tutorial |
+| `flasher/` | Web flasher page for the ESP32-S3-CAM and the UNO (works from GitHub Pages) |
+| `release/` | Ready-made firmware files: S3-CAM merged .bin, UNO .hex |
 | `firmware/car_main/` | Arduino UNO program (motors, servo, sensors, modes) |
 | `firmware/esp32s3cam_car/` | ESP32-S3-CAM program (video, WiFi, control page, round screen) |
 
@@ -45,11 +48,16 @@ the car from your phone while watching its live camera.
 
 Full step-by-step instructions are in [Chapter 5](tutorials/00-zero-to-one/zero-to-one.md#ch5).
 
+### No compiling: web flasher and ready-made files
+
+- **Web flasher: [https://xiaojchen.github.io/video-smart-car/flasher/](https://xiaojchen.github.io/video-smart-car/flasher/)** — open it in Chrome or Edge on a computer, choose the board and click the button. Works for both the ESP32-S3-CAM (ESP Web Tools) and the Arduino UNO (built-in STK500 flasher). The page is served by GitHub Pages from the `flasher/` folder.
+- `release/`: ready-made `esp32s3cam_car.merged.bin` (flash at 0x0), `car_main.hex` and the self-test `car_test.hex`, with command-line instructions in `release/FLASHING.md`.
+
 ## Notes
 
-- The car's control web page and round screen currently show Chinese text; the tutorial gives the English meaning of every button.
+- The car's control web page and round screen show English or Chinese to match your phone (switch in Setup → EN / 中文).
 - Spots marked "Photo to come" / "Screenshot to come" will be filled with real photos in later updates.
-- Code comments in the firmware are in Chinese.
+- Code comments in the main firmware are in Chinese; the lesson examples have English comments.
 
 ## License
 

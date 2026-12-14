@@ -96,6 +96,7 @@ void loadConfig() {
   snprintf(def, sizeof(def), "UNO-CAR-%02X%02X", mac[4], mac[5]);
   carName = prefs.getString("name", def);
   apPass = prefs.getString("appass", "12345678");
+  dispLang = prefs.getUChar("lang", 0);   // 圆屏语言：上次网页用的语言（默认中文）
   apCh = prefs.getUChar("apch", AP_CHANNEL);   // 上次连上路由器时用的信道
   if (apCh < 1 || apCh > 13) apCh = AP_CHANNEL;
   for (uint8_t i = 0; i < MAX_NETS; i++) {
@@ -451,6 +452,10 @@ esp_err_t cmdHandler(httpd_req_t *req) {
   else if (!strcmp(c, "speed")) enqueue(0x05, &d, 1);
   else if (!strcmp(c, "horn")) { uint8_t t = 30; enqueue(0x08, &t, 1); }
   else if (!strcmp(c, "light")) analogWrite(FLASH_LED_PIN, d);
+  else if (!strcmp(c, "lang")) {          // 网页按手机语言发来：0 中文，1 English；圆屏跟着切换，存起来下次开机用
+    uint8_t v = d ? 1 : 0;
+    if (v != dispLang) { dispLang = v; prefs.begin("car", false); prefs.putUChar("lang", v); prefs.end(); }
+  }
   else if (!strcmp(c, "flip")) {
     sensor_t *s = esp_camera_sensor_get();
     if (s) { s->set_vflip(s, v ? 1 : 0); s->set_hmirror(s, v ? 1 : 0); }

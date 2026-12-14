@@ -1,4 +1,6 @@
-// 手机遥控网页（中文）。竖屏和横屏都能用；改完重新编译上传即可。
+// 手机遥控网页（中文 / English）。竖屏和横屏都能用；改完重新编译上传即可。
+// 语言：默认跟手机浏览器（zh 开头用中文，其他用英文），设置里可切换，记在手机上；同时通知小车，圆屏跟着切换。
+// 静态文字：元素上写 data-en="英文"（中文就是元素本身的文字）；placeholder 用 data-enph，title 用 data-entt。脚本里的文字用 T('中文','English')。
 // 不引用任何外部资源：小车热点没有外网也能正常显示。
 #pragma once
 static const char INDEX_HTML[] = R"rawliteral(<!doctype html>
@@ -134,19 +136,19 @@ input:focus{border-color:var(--cyan)}
  <header class="top">
   <div class="brand">UNO·CAR<small id="carName"></small></div>
   <div class="sp"></div>
-  <div class="chip" title="网络"><span class="led" id="netLed"></span><span id="netTxt">--</span></div>
-  <div class="chip" title="UNO 连接"><span class="led" id="unoLed"></span>UNO</div>
+  <div class="chip" title="网络" data-entt="Network"><span class="led" id="netLed"></span><span id="netTxt">--</span></div>
+  <div class="chip" title="UNO 连接" data-entt="UNO link"><span class="led" id="unoLed"></span>UNO</div>
   <div class="chip"><div class="batt"><i id="battBar"></i></div><span id="vbat">--</span></div>
-  <div class="chip" title="ESP32-S3 芯片温度（每 5 秒更新）"><span id="temp">--</span></div>
+  <div class="chip" title="ESP32-S3 芯片温度（每 5 秒更新）" data-entt="ESP32-S3 chip temperature (updated every 5 s)"><span id="temp">--</span></div>
  </header>
 
  <section class="view">
-  <div id="novideo">视频连接中…</div>
+  <div id="novideo" data-en="Connecting video…">视频连接中…</div>
   <img id="video" alt="">
   <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
   <svg class="cross" viewBox="0 0 46 46" fill="none" stroke="#00e5ff" stroke-width="1.5"><circle cx="23" cy="23" r="9"/><path d="M23 0v12M23 34v12M0 23h12M34 23h12"/></svg>
   <div class="tag" id="modeTag">MODE · 手动</div>
-  <div class="tag" id="distTag">-- <small>前方 cm</small></div>
+  <div class="tag" id="distTag">-- <small data-en="cm ahead">前方 cm</small></div>
   <div id="alert"></div>
   <div class="lineBar"><i></i><i></i><i></i><i></i></div>
  </section>
@@ -155,56 +157,56 @@ input:focus{border-color:var(--cyan)}
   <div class="panel joyP"><div id="pad"><button class="dir" data-d="f">▲</button><button class="dir" data-d="l">◀</button><button class="dir" data-d="r">▶</button><button class="dir" data-d="b">▼</button></div><div class="joyInfo" id="joyInfo">L 0 · R 0</div></div>
   <div class="panel radarP"><div class="ptitle"><span>RADAR</span><span id="servoTxt">90°</span></div><canvas id="radar" width="300" height="160"></canvas></div>
   <div class="panel ctrl">
-   <button id="stop">停车</button>
-   <div class="grid5" id="modes"><button data-m="0">手动</button><button data-m="1">避障</button><button data-m="2">巡线</button><button data-m="3">跟随</button><button data-m="4">雷达</button></div>
+   <button id="stop" data-en="STOP">停车</button>
+   <div class="grid5" id="modes"><button data-m="0" data-en="Manual">手动</button><button data-m="1" data-en="Avoid">避障</button><button data-m="2" data-en="Line">巡线</button><button data-m="3" data-en="Follow">跟随</button><button data-m="4" data-en="Radar">雷达</button></div>
    <div class="grid5" id="funcs">
-    <button id="light">灯光</button><button id="snap">拍照</button><button id="setBtn">设置</button>
-    <button id="flip">翻转</button><button id="res">高清</button>
+    <button id="light" data-en="Light">灯光</button><button id="snap" data-en="Photo">拍照</button><button id="setBtn" data-en="Setup">设置</button>
+    <button id="flip" data-en="Flip">翻转</button><button id="res" data-en="HD">高清</button>
    </div>
-   <div class="slider" id="spdRow">速度<input id="speed" type="range" min="30" max="100" value="70"><b id="spv">70%</b></div>
-   <div class="slider" id="svRow">舵机<input id="servo" type="range" min="20" max="160" value="90"><b id="svv">90°</b></div>
+   <div class="slider" id="spdRow"><span data-en="Speed">速度</span><input id="speed" type="range" min="30" max="100" value="70"><b id="spv">70%</b></div>
+   <div class="slider" id="svRow"><span data-en="Servo">舵机</span><input id="servo" type="range" min="20" max="160" value="90"><b id="svv">90°</b></div>
    <div class="spd">L<div class="bar"><i id="barL"></i></div>R<div class="bar"><i id="barR"></i></div></div>
   </div>
  </section>
 </div>
 
 <div class="sheet" id="sheet"><div class="card">
- <h3>设置<button id="closeSet">关闭</button></h3>
- <div class="tabs"><button data-t="net" class="on">网络</button><button data-t="car">车辆</button><button data-t="help">帮助</button></div>
+ <h3><span data-en="Settings">设置</span><span><button id="langBtn" style="margin-right:6px">EN</button><button id="closeSet" data-en="Close">关闭</button></span></h3>
+ <div class="tabs"><button data-t="net" class="on" data-en="Network">网络</button><button data-t="car" data-en="Car">车辆</button><button data-t="help" data-en="Help">帮助</button></div>
  <div class="sec show" id="sec-net">
   <div class="kv">
-   <span>小车热点</span><span id="apInfo">--</span>
+   <span data-en="Car hotspot">小车热点</span><span id="apInfo">--</span>
    <span>WiFi</span><span id="staInfo">--</span>
-   <span>访问地址</span><span id="addrInfo">--</span>
+   <span data-en="Address">访问地址</span><span id="addrInfo">--</span>
   </div>
-  <div class="ptitle"><span>已保存的网络（最多 3 个，自动连信号最强的）</span></div>
+  <div class="ptitle"><span data-en="Saved networks (up to 3; joins the strongest)">已保存的网络（最多 3 个，自动连信号最强的）</span></div>
   <div class="list" id="savedList"></div>
-  <div class="row"><button id="scanBtn">扫描附近 WiFi</button><button id="manualBtn">手动输入</button></div>
+  <div class="row"><button id="scanBtn">扫描附近 WiFi</button><button id="manualBtn" data-en="Enter manually">手动输入</button></div>
   <div class="list" id="scanList"></div>
   <div id="joinBox" style="display:none">
-   <input type="text" id="joinSsid" placeholder="WiFi 名称">
-   <input type="password" id="joinPass" placeholder="密码（没有密码就留空）">
-   <div class="row"><button id="joinGo" class="on">保存并连接</button><button id="joinCancel">取消</button></div>
+   <input type="text" id="joinSsid" placeholder="WiFi 名称" data-enph="WiFi name">
+   <input type="password" id="joinPass" placeholder="密码（没有密码就留空）" data-enph="Password (leave empty if none)">
+   <div class="row"><button id="joinGo" class="on" data-en="Save and connect">保存并连接</button><button id="joinCancel" data-en="Cancel">取消</button></div>
   </div>
-  <p class="hint">只支持 2.4GHz WiFi。苹果手机开热点时要打开"最大兼容性"。小车连上 WiFi 时，自己的热点可能会断开几秒，重新连上即可。</p>
+  <p class="hint" data-en="2.4 GHz WiFi only. On an iPhone hotspot, turn on &quot;Maximize Compatibility&quot;. While the car joins a WiFi network its own hotspot may drop for a few seconds; just reconnect.">只支持 2.4GHz WiFi。苹果手机开热点时要打开"最大兼容性"。小车连上 WiFi 时，自己的热点可能会断开几秒，重新连上即可。</p>
  </div>
  <div class="sec" id="sec-car">
-  <div class="slider">边走边转 内侧轮<input id="arc" type="range" min="-60" max="40" step="10" value="0"><b id="arcv">0%</b></div>
-  <p class="hint">按住前进再按左/右时，内侧两个轮子的速度。转不过来就往左拉（负数 = 内侧轮倒转），转得太急就往右拉。马上生效，不用重启。</p>
-  <p class="hint">车名只能用字母、数字和横线，同时也是热点名称和 .local 地址。保存后小车会重启。</p>
-  <input type="text" id="cfgName" placeholder="车名，例如 CAR-01">
-  <input type="password" id="cfgPass" placeholder="新热点密码（至少 8 位，不改就留空）">
-  <button id="cfgSave" class="on" style="width:100%">保存并重启</button>
+  <div class="slider"><span data-en="Turn while driving: inner wheels">边走边转 内侧轮</span><input id="arc" type="range" min="-60" max="40" step="10" value="0"><b id="arcv">0%</b></div>
+  <p class="hint" data-en="Speed of the two inner wheels when you hold forward and press left/right. If the car won't turn, slide left (negative = inner wheels turn backward slowly); if it turns too sharply, slide right. Takes effect at once, no restart.">按住前进再按左/右时，内侧两个轮子的速度。转不过来就往左拉（负数 = 内侧轮倒转），转得太急就往右拉。马上生效，不用重启。</p>
+  <p class="hint" data-en="The car name may use only letters, digits and hyphens. It is also the hotspot name and the .local address. The car restarts after saving.">车名只能用字母、数字和横线，同时也是热点名称和 .local 地址。保存后小车会重启。</p>
+  <input type="text" id="cfgName" placeholder="车名，例如 CAR-01" data-enph="Car name, e.g. CAR-01">
+  <input type="password" id="cfgPass" placeholder="新热点密码（至少 8 位，不改就留空）" data-enph="New hotspot password (8+ characters; leave empty to keep)">
+  <button id="cfgSave" class="on" style="width:100%" data-en="Save and restart">保存并重启</button>
  </div>
  <div class="sec" id="sec-help">
   <div class="kv">
-   <span>摇杆</span><span>上下前进后退，左右转弯，松手停车</span>
-   <span>避障</span><span>前方小于 25cm 时左右看一眼，转向空的一边</span>
-   <span>巡线</span><span>沿黑线走，丢线后原地找线</span>
-   <span>跟随</span><span>把手掌放在车前 20cm，车会跟着前进后退；目标丢了会转头寻找</span>
-   <span>雷达</span><span>车不动，舵机来回扫描，下方画出周围障碍物</span>
-   <span>键盘</span><span>W A S D 开车，空格停车，1–5 切换模式，H 喇叭</span>
-   <span>安全</span><span>手机断开 1 秒自动停车；在自动模式下一推摇杆就回到手动</span>
+   <span data-en="Arrows">摇杆</span><span data-en="Up/down drive forward/back, left/right turn, let go to stop">上下前进后退，左右转弯，松手停车</span>
+   <span data-en="Avoid">避障</span><span data-en="When something is closer than 25 cm it looks left and right and turns to the clearer side">前方小于 25cm 时左右看一眼，转向空的一边</span>
+   <span data-en="Line">巡线</span><span data-en="Follows a black line; if it loses the line it turns on the spot to find it">沿黑线走，丢线后原地找线</span>
+   <span data-en="Follow">跟随</span><span data-en="Hold your palm 20 cm in front; the car moves forward and back to follow it, and looks around if it loses you">把手掌放在车前 20cm，车会跟着前进后退；目标丢了会转头寻找</span>
+   <span data-en="Radar">雷达</span><span data-en="The car stays still while the servo sweeps; the chart shows obstacles around it">车不动，舵机来回扫描，下方画出周围障碍物</span>
+   <span data-en="Keyboard">键盘</span><span data-en="W A S D to drive, Space to stop, 1–5 to change mode, H for the horn">W A S D 开车，空格停车，1–5 切换模式，H 喇叭</span>
+   <span data-en="Safety">安全</span><span data-en="The car stops within 1 s if the phone disconnects; touching an arrow in an auto mode returns to manual">手机断开 1 秒自动停车；在自动模式下一推摇杆就回到手动</span>
   </div>
   <p class="hint" id="verInfo"></p>
  </div>
@@ -216,6 +218,17 @@ const $=id=>document.getElementById(id),host=location.hostname;
 const q=(u)=>fetch(u,{cache:'no-store'}).catch(()=>{});
 const cmd=(c,v)=>q('/cmd?c='+c+(v!==undefined?'&v='+v:''));
 const post=(u,o)=>fetch(u,{method:'POST',body:new URLSearchParams(o)});
+// ---------- 语言 ----------
+let LANG=localStorage.getItem('lang')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en');
+const T=(zh,en)=>LANG==='en'?en:zh;
+function applyLang(){document.documentElement.lang=LANG==='en'?'en':'zh';
+ document.title=T('UNO·CAR 控制台','UNO·CAR Console');
+ document.querySelectorAll('[data-en]').forEach(e=>{if(e.dataset.zh===undefined)e.dataset.zh=e.innerHTML;e.innerHTML=LANG==='en'?e.dataset.en:e.dataset.zh});
+ document.querySelectorAll('[data-enph]').forEach(e=>{if(e.dataset.zhph===undefined)e.dataset.zhph=e.placeholder;e.placeholder=LANG==='en'?e.dataset.enph:e.dataset.zhph});
+ document.querySelectorAll('[data-entt]').forEach(e=>{if(e.dataset.zhtt===undefined)e.dataset.zhtt=e.title;e.title=LANG==='en'?e.dataset.entt:e.dataset.zhtt});
+ $('langBtn').textContent=LANG==='en'?'中文':'EN';
+ $('scanBtn').textContent=T('扫描附近 WiFi','Scan for WiFi');$('modeTag').textContent='MODE · '+MODES()[0];
+ fetch('/cmd?c=lang&v='+(LANG==='en'?1:0),{cache:'no-store'}).catch(()=>{})}   // 圆屏跟着切换
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
 
 // ---------- 视频 ----------
@@ -265,20 +278,22 @@ addEventListener('blur',releaseAll);document.addEventListener('visibilitychange'
 const KEYMAP={w:'f',arrowup:'f',s:'b',arrowdown:'b',a:'l',arrowleft:'l',d:'r',arrowright:'r'};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
  if(KEYMAP[k]){if(!keys[KEYMAP[k]]){keys[KEYMAP[k]]=1;sendDrive(true)}e.preventDefault();return}
- if(k===' ')stopAll();else if('1234'.includes(k))$('modes').children[+k-1].click()});
+ if(k===' ')stopAll();else if(k==='h')cmd('horn');else if('12345'.includes(k))$('modes').children[+k-1].click()});
 addEventListener('keyup',e=>{const m=KEYMAP[e.key.toLowerCase()];if(m){keys[m]=0;sendDrive(true)}});
 function stopAll(){releaseAll();cmd('stop');if(navigator.vibrate)navigator.vibrate([30,40,30])}
 $('stop').onclick=stopAll;
 
 // ---------- 按钮 ----------
-const MODES=['手动','避障','巡线','跟随','雷达'];   // 编号要和 UNO 一致（2026-12-12 用户要求放出巡线按钮）
-document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{cmd('mode',b.dataset.m);toast('切换到 '+MODES[b.dataset.m]+' 模式')});
+const MODES_ZH=['手动','避障','巡线','跟随','雷达'],MODES_EN=['Manual','Avoid','Line','Follow','Radar'];   // 编号要和 UNO 一致（2026-12-12 用户要求放出巡线按钮）
+const MODES=()=>LANG==='en'?MODES_EN:MODES_ZH;
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{cmd('mode',b.dataset.m);toast(T('切换到 '+MODES()[b.dataset.m]+' 模式','Mode: '+MODES()[b.dataset.m]))});
 const LIGHT=[0,20,80,255];let li=0;
-$('light').onclick=()=>{li=(li+1)%LIGHT.length;cmd('light',LIGHT[li]);$('light').classList.toggle('on',li>0);$('light').textContent=li?'灯光 '+li:'灯光'};
+$('light').onclick=()=>{li=(li+1)%LIGHT.length;cmd('light',LIGHT[li]);$('light').classList.toggle('on',li>0);$('light').textContent=(li?T('灯光 ','Light ')+li:T('灯光','Light'))};
 $('snap').onclick=()=>{const a=document.createElement('a');a.href='/capture?'+Date.now();
- a.download='car-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.jpg';a.click();toast('已拍照')};
+ a.download='car-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.jpg';a.click();toast(T('已拍照','Photo saved'))};
 function toggle(id,c,msg){const b=$(id);b.onclick=()=>{b.classList.toggle('on');const on=b.classList.contains('on');cmd(c,on?1:0);toast(msg[on?1:0])}}
-toggle('flip','flip',['画面恢复','画面已翻转']);toggle('res','res',['标清（更流畅）','高清（可能会卡）']);
+function toggle2(id,c,zh,en){const b=$(id);b.onclick=()=>{b.classList.toggle('on');const on=b.classList.contains('on');cmd(c,on?1:0);toast((LANG==='en'?en:zh)[on?1:0])}}
+toggle2('flip','flip',['画面恢复','画面已翻转'],['Picture normal','Picture flipped']);toggle2('res','res',['标清（更流畅）','高清（可能会卡）'],['Standard (smoother)','HD (may stutter)']);
 let spTimer;
 $('speed').oninput=e=>{$('spv').textContent=e.target.value+'%';clearTimeout(spTimer);spTimer=setTimeout(()=>cmd('speed',e.target.value),150)};
 let svBusy=false;
@@ -312,32 +327,32 @@ async function poll(){
   $('unoLed').className='led'+(unoOk?' ok':'');
   $('netLed').className='led ok';
   const rs=s.rssi||s.aprssi;   // 连路由器时是路由器信号，连小车热点时是手机信号（−60 以上好，−75 以下差）
-  $('netTxt').textContent=rs?rs+'dBm':(host==='192.168.4.1'?'热点':'WiFi');
+  $('netTxt').textContent=rs?rs+'dBm':(host==='192.168.4.1'?T('热点','Hotspot'):'WiFi');
   if(rs&&rs<-75)$('netLed').className='led';
   if(typeof s.temp==='number'){$('temp').textContent=s.temp.toFixed(0)+'°C';$('temp').style.color=s.temp>=75?'var(--bad)':s.temp>=65?'var(--warn)':''}   // 芯片温度，固件每 5 秒读一次
   const al=$('alert');
-  if(s.rst==='brownout'&&s.up<600){al.textContent='小车 ESP32 刚因为电压不够复位过：检查 ESP32 扩展板的 5V 供电';al.className='';al.style.display='block'}
-  else if(!unoOk){al.textContent=(s.age<0?'UNO 无响应：检查 JP2、J7 排线是否同向、UNO 里是不是 car_main':'UNO 连接中断')+'（收到 '+s.rxB+' 字节 / '+s.rxF+' 帧）';al.className='';al.style.display='block'}
-  else if(!(s.flags&4)&&performance.now()>3000){al.textContent='UNO 收不到手机的命令：WiFi 卡顿超过 1 秒，或者 JP1、J7 的 TX 线没接好';al.className='';al.style.display='block'}
-  else if(s.flags&2){al.textContent='电量过低，已停车，请充电';al.className='';al.style.display='block'}
-  else if(s.flags&8&&s.mode==0){al.textContent='前方太近';al.className='warn';al.style.display='block'}
-  else if(s.flags&1){al.textContent='电量低';al.className='warn';al.style.display='block'}
+  if(s.rst==='brownout'&&s.up<600){al.textContent=T('小车 ESP32 刚因为电压不够复位过：检查 ESP32 扩展板的 5V 供电','The car ESP32 just reset from low voltage: check the 5V supply');al.className='';al.style.display='block'}
+  else if(!unoOk){al.textContent=(s.age<0?T('UNO 无响应：检查 JP2、J7 排线是否同向、UNO 里是不是 car_main','UNO not responding: check the jumpers, the 4-wire cable, and that the UNO runs car_main'):T('UNO 连接中断','UNO link lost'))+T('（收到 '+s.rxB+' 字节 / '+s.rxF+' 帧）',' ('+s.rxB+' bytes / '+s.rxF+' frames)');al.className='';al.style.display='block'}
+  else if(!(s.flags&4)&&performance.now()>3000){al.textContent=T('UNO 收不到手机的命令：WiFi 卡顿超过 1 秒，或者 JP1、J7 的 TX 线没接好','UNO is not getting commands: WiFi stalled over 1 s, or the TX wire / jumper is loose');al.className='';al.style.display='block'}
+  else if(s.flags&2){al.textContent=T('电量过低，已停车，请充电','Battery too low: car stopped, please charge');al.className='';al.style.display='block'}
+  else if(s.flags&8&&s.mode==0){al.textContent=T('前方太近','Too close ahead');al.className='warn';al.style.display='block'}
+  else if(s.flags&1){al.textContent=T('电量低','Battery low');al.className='warn';al.style.display='block'}
   else al.style.display='none';
   if(unoOk){
    const v=s.vbat/1000,p=Math.max(0,Math.min(100,(v-6.0)/2.4*100));
    $('vbat').textContent=v.toFixed(2)+'V';$('battBar').style.width=p+'%';
    $('battBar').style.background=p<20?'var(--bad)':p<45?'var(--warn)':'var(--ok)';
-   $('distTag').innerHTML=(s.dist?s.dist:'—')+' <small>前方 cm</small>';
+   $('distTag').innerHTML=(s.dist?s.dist:'—')+' <small>'+T('前方 cm','cm ahead')+'</small>';
    $('distTag').style.color=s.dist&&s.dist<25?'var(--bad)':'';
    document.querySelectorAll('.lineBar i').forEach((e,i)=>e.className=(s.line>>i)&1?'on':'');
    document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',+b.dataset.m===s.mode));
-   $('modeTag').textContent='MODE · '+(MODES[s.mode]||'?');
+   $('modeTag').textContent='MODE · '+(MODES()[s.mode]||'?');
    if(document.activeElement!==$('speed')){$('speed').value=s.speed;$('spv').textContent=s.speed+'%'}
    const bar=(e,v)=>{e.style.left=(v<0?50+v/2:50)+'%';e.style.width=Math.abs(v)/2+'%';e.style.background=v<0?'var(--violet)':'var(--cyan)'};
    bar($('barL'),s.l);bar($('barR'),s.r);
    servoA=s.servo;leftHigh=!!(s.flags&16);radarData=s.radar||[];$('servoTxt').textContent=s.servo+'°';drawRadar();
   }
- }catch(e){$('netLed').className='led';$('netTxt').textContent='断开';$('unoLed').className='led'}
+ }catch(e){$('netLed').className='led';$('netTxt').textContent=T('断开','Offline');$('unoLed').className='led'}
  setTimeout(poll,250)}
 poll();
 
@@ -349,39 +364,43 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('show',s.id==='sec-'+b.dataset.t))});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ST={idle:'未设置',scanning:'搜索中…',connecting:'连接中…',connected:'已连接',failed:'连接失败'};
+const ST_ZH={idle:'未设置',scanning:'搜索中…',connecting:'连接中…',connected:'已连接',failed:'连接失败'},
+ ST_EN={idle:'not set',scanning:'searching…',connecting:'connecting…',connected:'connected',failed:'failed'};
 // 连接失败原因（ESP-IDF WIFI_REASON_* 代码）翻译成中文
-function why(r){if(!r)return '，稍后自动重试';
- const t=[14,15,23,202,204].includes(r)?'试了 3 次都没通过，密码可能不对，删掉后重新输入':
-  [2,200].includes(r)?'路由器没及时回应：靠近路由器一点，稍后会自动重试':
-  [201,212].includes(r)?'找不到这个 WiFi：信号太弱，或者只有 5GHz':
-  [20,29,210,211].includes(r)?'加密方式不兼容：路由器改成 WPA2-PSK 试试':
-  [5,203,205].includes(r)?'路由器拒绝连接：设备太多或开了访问限制':'';
- return '：'+(t||'未知原因')+'（代码 '+r+'）'}
+function why(r){if(!r)return T('，稍后自动重试',', will retry shortly');
+ const t=[14,15,23,202,204].includes(r)?T('试了 3 次都没通过，密码可能不对，删掉后重新输入','failed 3 times, the password may be wrong; delete it and enter it again'):
+  [2,200].includes(r)?T('路由器没及时回应：靠近路由器一点，稍后会自动重试','the router did not answer in time; move closer, it will retry'):
+  [201,212].includes(r)?T('找不到这个 WiFi：信号太弱，或者只有 5GHz','network not found: signal too weak, or it is 5 GHz only'):
+  [20,29,210,211].includes(r)?T('加密方式不兼容：路由器改成 WPA2-PSK 试试','security mode not supported: try WPA2-PSK on the router'):
+  [5,203,205].includes(r)?T('路由器拒绝连接：设备太多或开了访问限制','the router refused: too many devices or access control on'):'';
+ return T('：',': ')+(t||T('未知原因','unknown reason'))+T('（代码 '+r+'）',' (code '+r+')')}
 async function loadWifi(){
  try{wifi=await (await fetch('/wifi',{cache:'no-store'})).json()}catch(e){return}
- $('carName').textContent=wifi.name;$('verInfo').textContent='固件版本 '+wifi.ver+' · '+wifi.name;
- $('apInfo').textContent=wifi.name+' · '+wifi.apIp+'（'+wifi.apClients+' 台设备）';
- $('staInfo').textContent=(wifi.ssid?wifi.ssid+' · ':'')+ST[wifi.sta]+(wifi.sta==='failed'?why(wifi.reason):'')+(wifi.rssi?' · '+wifi.rssi+'dBm':'');
- let h='<a href="http://'+wifi.apIp+'">'+wifi.apIp+'</a> 小车热点';
- if(wifi.ip)h+='<br><a href="http://'+wifi.ip+'">'+wifi.ip+'</a> 同一 WiFi<br><a href="http://'+wifi.host+'">'+wifi.host+'</a> 同一 WiFi（部分安卓不支持）';
+ $('carName').textContent=wifi.name;$('verInfo').textContent=T('固件版本 ','Firmware ')+wifi.ver+' · '+wifi.name;
+ $('apInfo').textContent=wifi.name+' · '+wifi.apIp+T('（'+wifi.apClients+' 台设备）',' ('+wifi.apClients+' devices)');
+ $('staInfo').textContent=(wifi.ssid?wifi.ssid+' · ':'')+(LANG==='en'?ST_EN:ST_ZH)[wifi.sta]+(wifi.sta==='failed'?why(wifi.reason):'')+(wifi.rssi?' · '+wifi.rssi+'dBm':'');
+ let h='<a href="http://'+wifi.apIp+'">'+wifi.apIp+'</a> '+T('小车热点','car hotspot');
+ if(wifi.ip)h+='<br><a href="http://'+wifi.ip+'">'+wifi.ip+'</a> '+T('同一 WiFi','same WiFi')+'<br><a href="http://'+wifi.host+'">'+wifi.host+'</a> '+T('同一 WiFi（部分安卓不支持）','same WiFi (not on some Android phones)');
  $('addrInfo').innerHTML=h;
- $('savedList').innerHTML=wifi.saved.length?wifi.saved.map(s=>'<div class="item"><span class="n">'+esc(s)+(s===wifi.ssid&&wifi.sta==='connected'?' ✓':'')+'</span><button data-del="'+esc(s)+'">删除</button></div>').join(''):'<p class="hint">还没有保存网络</p>';
- $('savedList').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await post('/wifi/del',{ssid:b.dataset.del});toast('已删除');loadWifi()});
- $('scanBtn').textContent=wifi.scanning?'扫描中…':'扫描附近 WiFi';
+ $('savedList').innerHTML=wifi.saved.length?wifi.saved.map(s=>'<div class="item"><span class="n">'+esc(s)+(s===wifi.ssid&&wifi.sta==='connected'?' ✓':'')+'</span><button data-del="'+esc(s)+'">'+T('删除','Delete')+'</button></div>').join(''):'<p class="hint">'+T('还没有保存网络','No saved networks yet')+'</p>';
+ $('savedList').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await post('/wifi/del',{ssid:b.dataset.del});toast(T('已删除','Deleted'));loadWifi()});
+ $('scanBtn').textContent=wifi.scanning?T('扫描中…','Scanning…'):T('扫描附近 WiFi','Scan for WiFi');
  if(wifi.scan&&wifi.scan.length)$('scanList').innerHTML=wifi.scan.map(n=>'<div class="item" data-ssid="'+esc(n.s)+'" data-lock="'+n.l+'"><span class="n">'+esc(n.s)+'</span><span class="s">'+(n.l?'🔒 ':'')+n.r+'dBm</span></div>').join('');
  $('scanList').querySelectorAll('[data-ssid]').forEach(e=>e.onclick=()=>openJoin(e.dataset.ssid))}
 function openJoin(s){$('joinBox').style.display='block';$('joinSsid').value=s||'';$('joinPass').value='';(s?$('joinPass'):$('joinSsid')).focus()}
-$('scanBtn').onclick=()=>{q('/wifi/scan');toast('正在扫描，约 3 秒')};
+$('scanBtn').onclick=()=>{q('/wifi/scan');toast(T('正在扫描，约 3 秒','Scanning, about 3 s'))};
 $('manualBtn').onclick=()=>openJoin('');
 $('joinCancel').onclick=()=>$('joinBox').style.display='none';
-$('joinGo').onclick=async()=>{const s=$('joinSsid').value.trim();if(!s)return toast('请输入 WiFi 名称');
+$('joinGo').onclick=async()=>{const s=$('joinSsid').value.trim();if(!s)return toast(T('请输入 WiFi 名称','Enter the WiFi name'));
  const r=await post('/wifi/save',{ssid:s,pass:$('joinPass').value}).catch(()=>null);
- if(r&&r.ok){$('joinBox').style.display='none';toast('已保存，正在连接…')}else toast('保存失败')};
+ if(r&&r.ok){$('joinBox').style.display='none';toast(T('已保存，正在连接…','Saved, connecting…'))}else toast(T('保存失败','Save failed'))};
 $('cfgSave').onclick=async()=>{const n=$('cfgName').value.trim(),p=$('cfgPass').value;
- if(n&&!/^[A-Za-z0-9-]{3,24}$/.test(n))return toast('车名只能用 3–24 个字母、数字或横线');
- if(p&&p.length<8)return toast('密码至少 8 位');
+ if(n&&!/^[A-Za-z0-9-]{3,24}$/.test(n))return toast(T('车名只能用 3–24 个字母、数字或横线','Car name: 3–24 letters, digits or hyphens'));
+ if(p&&p.length<8)return toast(T('密码至少 8 位','Password needs at least 8 characters'));
  const r=await post('/cfg/save',{name:n,appass:p}).catch(()=>null);
- toast(r&&r.ok?'已保存，小车正在重启，请重新连接':'保存失败')};
+ toast(r&&r.ok?T('已保存，小车正在重启，请重新连接','Saved. The car is restarting, please reconnect'):T('保存失败','Save failed'))};
 fetch('/wifi').then(r=>r.json()).then(w=>{$('carName').textContent=w.name}).catch(()=>{});
+// 语言放最后：要用到上面定义的 MODES、li 等
+applyLang();
+$('langBtn').onclick=()=>{LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang',LANG);applyLang();if(li)$('light').textContent=T('灯光 ','Light ')+li;loadWifi()};
 </script></body></html>)rawliteral";

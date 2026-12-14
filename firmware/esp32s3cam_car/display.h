@@ -47,6 +47,8 @@ struct DispData {
 DispData dispIn;
 portMUX_TYPE dispMux = portMUX_INITIALIZER_UNLOCKED;
 String dispName, dispPass;        // 车名（热点名）和热点密码，开机设好后不再改
+volatile uint8_t dispLang = 0;    // 0 = 中文，1 = English。网页打开时按手机语言发 /cmd?c=lang，主程序存进 Preferences
+static const char *L(const char *zh, const char *en) { return dispLang ? en : zh; }
 
 // ---------- 二维码 ----------
 static uint8_t qrSize = 0;
@@ -101,10 +103,12 @@ static void drawQr() {
 static void drawQrPage() {
   cv->fillScreen(C_BG);
   qrMake(apQrText());
-  textC("扫码连接小车", 42, C_CYAN);
+  // 这时还没有手机连上，不知道用户的语言：中英文都写
+  textC("扫码连接小车", 30, C_CYAN);
+  textC("Scan to connect", 48, C_CYAN);
   drawQr();
   textC(dispName.c_str(), 200, C_TEXT);
-  String p = "密码 " + dispPass;
+  String p = "密码 PW " + dispPass;
   textC(p.c_str(), 220, C_DIM);
 }
 
@@ -113,7 +117,8 @@ static void drawIpPage(const DispData &d) {
   cv->fillScreen(C_BG);
   String ip = ipStr(d.staIp);
   qrMake("http://" + ip + "/");
-  textC("扫码打开控制页", 42, C_CYAN);
+  textC("扫码打开控制页", 30, C_CYAN);
+  textC("Scan to open", 48, C_CYAN);
   drawQr();
   textC(ip.c_str(), 200, C_TEXT);
   String w = String(d.staSsid);
@@ -122,16 +127,17 @@ static void drawIpPage(const DispData &d) {
 }
 
 static const char *MODE_NAME[] = {"手动", "避障", "巡线", "跟随", "雷达"};
+static const char *MODE_NAME_EN[] = {"Manual", "Avoid", "Line", "Follow", "Radar"};
 
 static void drawStatusPage(const DispData &d, bool blink) {
   cv->fillScreen(C_BG);
   // 提示：从重要到次要，只显示一条
   const char *msg = nullptr; uint16_t mc = C_WARN; bool alarm = false;
-  if (!d.unoOk) { msg = "UNO 未连接"; mc = C_BAD; alarm = true; }
-  else if (d.flags & 2) { msg = "电量过低 已停车"; mc = C_BAD; alarm = true; }
-  else if ((d.flags & 8) && d.mode == 0) { msg = "前方太近"; mc = C_BAD; }
-  else if (d.flags & 1) msg = "电量低";
-  else if (!d.camOk) msg = "摄像头未识别";
+  if (!d.unoOk) { msg = L("UNO 未连接", "UNO offline"); mc = C_BAD; alarm = true; }
+  else if (d.flags & 2) { msg = L("电量过低 已停车", "Battery empty: stopped"); mc = C_BAD; alarm = true; }
+  else if ((d.flags & 8) && d.mode == 0) { msg = L("前方太近", "Too close"); mc = C_BAD; }
+  else if (d.flags & 1) msg = L("电量低", "Battery low");
+  else if (!d.camOk) msg = L("摄像头未识别", "No camera");
 
   // 外圈电量弧：从左下 135° 顺时针到右下 405°（底部留缺口写电压）。7 节 → 6.0V 算 0%，8.4V 算 100%
   float pct = 0;
@@ -147,14 +153,14 @@ static void drawStatusPage(const DispData &d, bool blink) {
   textC(buf, 228, d.unoOk ? bc : C_DIM);
 
   textC(dispName.c_str(), 62, C_DIM);
-  textC(d.unoOk && d.mode < 5 ? MODE_NAME[d.mode] : "--", 128, C_TEXT, 3);
+  textC(d.unoOk && d.mode < 5 ? (dispLang ? MODE_NAME_EN[d.mode] : MODE_NAME[d.mode]) : "--", 128, C_TEXT, dispLang ? 2 : 3);
   if (msg) textC(msg, 160, mc);
-  else if (d.unoOk && d.distCm) { snprintf(buf, sizeof(buf), "前方 %u cm", d.distCm); textC(buf, 160, C_DIM); }
+  else if (d.unoOk && d.distCm) { snprintf(buf, sizeof(buf), dispLang ? "%u cm ahead" : "前方 %u cm", d.distCm); textC(buf, 160, C_DIM); }
 
   // 底行：● 手机  ● UNO    温度
   int y = 188;
   cv->fillCircle(62, y - 5, 5, d.phone ? C_OK : C_TRACK);
-  cv->setTextColor(C_DIM); cv->setCursor(71, y); cv->print("手机");
+  cv->setTextColor(C_DIM); cv->setCursor(71, y); cv->print(L("手机", "App"));
   cv->fillCircle(116, y - 5, 5, d.unoOk ? C_OK : C_BAD);
   cv->setCursor(125, y); cv->print("UNO");
   snprintf(buf, sizeof(buf), "%.0f°C", d.temp);
@@ -164,7 +170,7 @@ static void drawStatusPage(const DispData &d, bool blink) {
 
 static void displayTask(void *) {
   DispData last; memset(&last, 0xFF, sizeof(last)); last.staSsid[sizeof(last.staSsid) - 1] = 0;
-  int lastPage = -1; bool lastBlink = false;
+  int lastPage = -1; bool lastBlink = false; uint8_t lastLang = 0xFF;
   for (;;) {
     DispData d;
     portENTER_CRITICAL(&dispMux); d = dispIn; portEXIT_CRITICAL(&dispMux);
@@ -177,6 +183,7 @@ static void displayTask(void *) {
                    d.staIp != last.staIp || strcmp(d.staSsid, last.staSsid) != 0;
     bool alarm = !d.unoOk || (d.flags & 2);
     if (page == 1 && alarm && blink != lastBlink) changed = true;
+    if (dispLang != lastLang) { changed = true; lastPage = -1; lastLang = dispLang; }   // 换语言：整页重画
     if (changed) {
       if (page == 0) { if (lastPage != 0) { drawQrPage(); cv->flush(); } }
       else if (page == 2) { if (lastPage != 2 || d.staIp != last.staIp || strcmp(d.staSsid, last.staSsid)) { drawIpPage(d); cv->flush(); } }
@@ -232,4 +239,5 @@ struct DispData { bool phone, unoOk; uint16_t vbatMv, distCm; uint8_t mode, flag
 void displayBegin(const String &, const String &) {}
 void displaySet(const DispData &) {}
 void displayDebug(char) {}
+volatile uint8_t dispLang = 0;
 #endif

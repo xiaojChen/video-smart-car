@@ -1,0 +1,16 @@
+{
+  "name": "DevDomi Video Car (ESP32-S3-CAM)",
+  "version": "2026.12.13",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "esp32s3cam_car.merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

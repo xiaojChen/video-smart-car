@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05080d">
+<title>DevDomi Video Car · Web Flasher</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+:root{--bg:#05080d;--panel:rgba(8,18,28,.82);--panel2:rgba(12,26,40,.9);--line:rgba(0,229,255,.25);--cyan:#00e5ff;--violet:#8b5cf6;
+--ok:#00e096;--warn:#ffb020;--bad:#ff3d71;--txt:#d6ecff;--dim:#7d93a8;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--cut:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+--mdc-theme-primary:#00a8c0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(rgba(0,229,255,.035) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(0,229,255,.035) 1px,transparent 1px) 0 0/28px 28px,
+ radial-gradient(1200px 600px at 75% -10%,rgba(139,92,246,.18),transparent 60%),radial-gradient(900px 500px at 0% 10%,rgba(0,229,255,.12),transparent 60%),var(--bg);
+ color:var(--txt);font:16px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+html[lang=en] .zh,html[lang=zh] .en{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(5,8,13,.72);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:58px}
+.brand{font-weight:800;letter-spacing:3px;font-size:18px;color:var(--cyan);text-shadow:0 0 12px rgba(0,229,255,.6);white-space:nowrap}
+.brand small{color:var(--dim);font-weight:500;letter-spacing:0;margin-left:8px;font-size:13px;text-shadow:none}
+.nav{display:flex;gap:18px;margin-left:auto;font-size:14px}
+.nav a{color:var(--dim)}.nav a:hover{color:var(--txt);text-decoration:none}
+.lang{border:1px solid var(--line);background:rgba(0,229,255,.06);color:var(--txt);font:600 13px var(--mono);padding:6px 12px;clip-path:var(--cut);cursor:pointer}
+.lang b{color:var(--cyan)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center;padding:56px 0 30px}
+.eyebrow{font:600 13px var(--mono);color:var(--cyan);letter-spacing:2px;text-transform:uppercase}
+.eyebrow:before{content:"";display:inline-block;width:26px;height:2px;background:var(--cyan);vertical-align:middle;margin-right:10px;box-shadow:0 0 8px var(--cyan)}
+h1{font-size:44px;line-height:1.15;margin:14px 0 16px;font-weight:800;letter-spacing:-.5px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#a9c1d8;font-size:17px;max-width:560px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 28px}
+.chip{font:12px var(--mono);padding:6px 11px;border:1px solid var(--line);background:rgba(0,0,0,.35);clip-path:var(--cut);color:var(--dim)}
+.chip b{color:var(--txt);font-weight:600}
+.cta{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:16px;color:#001218;background:linear-gradient(90deg,var(--cyan),#5ee7ff);padding:13px 26px;clip-path:var(--cut);box-shadow:0 0 24px rgba(0,229,255,.35)}
+.cta:hover{text-decoration:none;filter:brightness(1.08)}
+.ghost{margin-left:14px;color:var(--dim);font-size:15px}
+.phone{position:relative;justify-self:center;width:min(300px,100%)}
+.phone img{width:100%;display:block;filter:drop-shadow(0 20px 50px rgba(0,229,255,.25))}
+.phone:after{content:"";position:absolute;inset:12% -10% 8%;background:radial-gradient(closest-side,rgba(139,92,246,.35),transparent);z-index:-1}
+
+/* sections */
+section{padding:34px 0}
+.h2{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+.h2 h2{font-size:26px;font-weight:800}
+.h2 .no{font:700 14px var(--mono);color:var(--cyan);border:1px solid var(--line);padding:2px 8px;clip-path:var(--cut)}
+.h2 p{color:var(--dim);font-size:14px;margin-left:auto}
+.panel{background:var(--panel);border:1px solid var(--line);clip-path:var(--cut);padding:22px 24px;position:relative}
+
+/* env check */
+.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.check{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);clip-path:var(--cut);padding:16px 18px}
+.led{flex:0 0 12px;height:12px;border-radius:50%;margin-top:6px;background:var(--dim);box-shadow:0 0 10px currentColor;color:var(--dim)}
+.led.ok{background:var(--ok);color:var(--ok)}.led.warn{background:var(--warn);color:var(--warn)}.led.bad{background:var(--bad);color:var(--bad)}
+.check b{display:block;font-size:15px}.check span{font-size:13px;color:var(--dim)}
+.verdict{margin-top:14px;font-size:14px;padding:10px 14px;border-left:3px solid var(--ok);background:rgba(0,224,150,.07)}
+.verdict.bad{border-color:var(--bad);background:rgba(255,61,113,.08)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{background:var(--panel);border:1px solid var(--line);clip-path:var(--cut);padding:20px 18px 18px;position:relative;overflow:hidden}
+.step .n{position:absolute;right:14px;top:6px;font:800 46px var(--mono);color:rgba(0,229,255,.12)}
+.step svg{width:40px;height:40px;stroke:var(--cyan);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(0,229,255,.5))}
+.step h3{font-size:16px;margin:12px 0 6px}.step p{font-size:13.5px;color:#9db4ca}
+
+/* flash */
+.flash{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+.ready h3{font-size:18px;margin-bottom:12px}
+.tick{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;margin-bottom:8px;border:1px solid rgba(0,229,255,.14);background:rgba(0,0,0,.25);cursor:pointer;font-size:14.5px;user-select:none}
+.tick:hover{border-color:var(--line)}
+.tick input{appearance:none;flex:0 0 20px;height:20px;border:1.5px solid var(--cyan);margin-top:2px;cursor:pointer;display:grid;place-content:center}
+.tick input:checked{background:var(--cyan)}
+.tick input:checked:after{content:"";width:6px;height:11px;border:solid #001218;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.go{margin-top:18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.go.locked esp-web-install-button{pointer-events:none;opacity:.35;filter:grayscale(1)}
+.big{font:800 18px/1 system-ui,sans-serif;letter-spacing:1px;color:#001218;border:0;cursor:pointer;padding:18px 34px;clip-path:var(--cut);
+ background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 30px rgba(0,229,255,.35);display:inline-flex;gap:10px;align-items:center}
+.big:hover{filter:brightness(1.1)}
+.go small{color:var(--dim);font-size:13px}
+.hint{font-size:13px;color:var(--warn);margin-top:10px}
+.warnbox{color:var(--warn);font-size:14px;padding:12px 14px;border:1px solid rgba(255,176,32,.4);background:rgba(255,176,32,.07)}
+.board{display:flex;flex-direction:column}
+.board img{width:100%;background:#fff;clip-path:var(--cut);display:block}
+.board figcaption{font-size:13px;color:var(--dim);margin-top:10px}
+.board figcaption b{color:var(--txt)}
+
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.tl:before{content:"";position:absolute;left:6%;right:6%;top:22px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet));opacity:.6}
+.tl div{text-align:center;padding:0 10px;position:relative}
+.tl i{display:grid;place-content:center;width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:var(--bg);border:2px solid var(--cyan);font:700 15px var(--mono);font-style:normal;color:var(--cyan);box-shadow:0 0 16px rgba(0,229,255,.4)}
+.tl b{display:block;font-size:15px;margin-bottom:4px}.tl span{font-size:13px;color:#9db4ca}
+.rgb{display:inline-flex;gap:3px;vertical-align:middle}.rgb s{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+/* faq */
+details{background:var(--panel);border:1px solid var(--line);margin-bottom:10px;clip-path:var(--cut)}
+summary{cursor:pointer;padding:15px 20px;font-weight:600;list-style:none;display:flex;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+";font:700 18px var(--mono);color:var(--cyan);width:16px}
+details[open] summary:before{content:"–"}
+details .a{padding:0 20px 16px 48px;color:#a9c1d8;font-size:14.5px}
+details .a li{margin-left:18px}
+
+/* downloads */
+.dl{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:18px}
+.file{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);clip-path:var(--cut);padding:16px 18px;color:var(--txt)}
+.file:hover{text-decoration:none;border-color:var(--cyan);background:var(--panel2)}
+.file svg{flex:0 0 30px;height:30px;stroke:var(--cyan);fill:none;stroke-width:1.6}
+.file b{display:block;font:600 14px var(--mono)}.file span{font-size:12.5px;color:var(--dim)}
+.cmd{position:relative;margin-top:10px}
+.cmd pre{font:13px/1.5 var(--mono);background:#000;border:1px solid var(--line);padding:14px 90px 14px 16px;overflow-x:auto;color:#9ff3ff}
+.cmd button{position:absolute;right:10px;top:10px;font:600 12px var(--mono);background:rgba(0,229,255,.1);color:var(--cyan);border:1px solid var(--line);padding:5px 10px;cursor:pointer}
+.cmd .lbl{font-size:13px;color:var(--dim)}
+
+/* board picker */
+body[data-board=s3] .only-uno,body[data-board=uno] .only-s3{display:none!important}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.pick button{all:unset;cursor:pointer;display:flex;gap:16px;align-items:center;padding:18px 20px;background:var(--panel);border:1px solid var(--line);clip-path:var(--cut);transition:.15s}
+.pick button:hover{border-color:var(--cyan)}
+.pick button.on{background:linear-gradient(90deg,rgba(0,229,255,.16),rgba(139,92,246,.12));border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.pick svg{flex:0 0 44px;height:44px;stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pick b{display:block;font-size:17px}.pick span{font-size:13px;color:var(--dim)}
+.pick .radio{margin-left:auto;flex:0 0 18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.pick .on .radio{border-color:var(--cyan);background:radial-gradient(var(--cyan) 45%,transparent 50%)}
+/* uno flasher */
+.sel{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
+.sel label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(0,229,255,.14);background:rgba(0,0,0,.25);cursor:pointer;font-size:14px}
+.sel input{accent-color:var(--cyan);margin-top:4px}
+.sel small{display:block;color:var(--dim);font-size:12.5px}
+.big:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}
+.bar{height:10px;background:rgba(0,0,0,.45);border:1px solid var(--line);margin-top:16px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 12px var(--cyan);transition:width .15s}
+.stat{display:flex;justify-content:space-between;font:13px var(--mono);margin-top:8px;color:var(--dim)}
+.stat b{color:var(--txt)}
+.msg{margin-top:12px;font-size:14.5px;padding:11px 14px;border-left:3px solid var(--cyan);background:rgba(0,229,255,.06);display:none}
+.msg.show{display:block}.msg.ok{border-color:var(--ok);background:rgba(0,224,150,.08)}.msg.err{border-color:var(--bad);background:rgba(255,61,113,.08)}
+.log{margin-top:10px;font:12px/1.5 var(--mono);white-space:pre-wrap;color:var(--dim);max-height:120px;overflow:auto;background:#000;border:1px solid rgba(0,229,255,.12);padding:8px 10px;display:none}
+.log.show{display:block}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 40px;color:var(--dim);font-size:13px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+@media (max-width:900px){
+ .hero{grid-template-columns:1fr;padding-top:36px}.phone{width:220px}
+ h1{font-size:34px}.steps{grid-template-columns:1fr 1fr}.flash{grid-template-columns:1fr}
+ .checks,.dl,.pick{grid-template-columns:1fr}.nav{display:none}.lang{margin-left:auto}
+ .tl{grid-template-columns:1fr 1fr;row-gap:24px}.tl:before{display:none}.h2 p{display:none}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+ <div class="brand">UNO•CAR<small>DevDomi</small></div>
+ <nav class="nav">
+  <a href="#check"><span class="en">Check</span><span class="zh">环境检测</span></a>
+  <a href="#flash"><span class="en">Flash</span><span class="zh">烧录</span></a>
+  <a href="#after"><span class="en">After flashing</span><span class="zh">烧完之后</span></a>
+  <a href="#faq">FAQ</a>
+  <a href="#files"><span class="en">Downloads</span><span class="zh">下载</span></a>
+ </nav>
+ <button class="lang" id="lang" title="Language / 语言"><span class="en"><b>EN</b> / 中文</span><span class="zh">EN / <b>中文</b></span></button>
+</div></header>
+
+<main class="wrap">
+
+<div class="hero">
+ <div>
+  <div class="eyebrow">Web Flasher · ESP32-S3-CAM + UNO</div>
+  <h1><span class="en">Flash your car's brain<br><em>right from the browser</em></span><span class="zh">在浏览器里<br><em>一键烧录小车程序</em></span></h1>
+  <p class="lead"><span class="en">No Arduino IDE, no libraries, no settings. Flash the camera board or the UNO: plug it into your computer, click one button and wait about a minute.</span>
+  <span class="zh">不用装 Arduino IDE、不用装库、不用改设置。摄像头板和 UNO 都能烧：插到电脑上，点一个按钮，等一分钟左右就好。</span></p>
+  <div class="chips">
+   <div class="chip"><span class="en">Firmware</span><span class="zh">固件</span> <b>2026.12.13</b></div>
+   <div class="chip"><span class="en">Boards</span><span class="zh">板子</span> <b>ESP32-S3-CAM · UNO R3</b></div>
+   <div class="chip">Flash <b>16 MB</b> · PSRAM <b>8 MB</b></div>
+   <div class="chip"><span class="en">Size</span><span class="zh">大小</span> <b>1.5 MB</b></div>
+   <div class="chip"><span class="en">UI</span><span class="zh">界面</span> <b>EN / 中文</b></div>
+  </div>
+  <a class="cta" href="#flash"><span class="en">Start flashing</span><span class="zh">开始烧录</span> →</a>
+  <a class="ghost" href="#check"><span class="en">Check my browser first</span><span class="zh">先检测浏览器</span></a>
+ </div>
+ <div class="phone"><img data-src-en="img/ui-en.png" data-src-zh="img/ui-zh.png" alt="Control page"></div>
+</div>
+
+<section id="check">
+ <div class="h2"><span class="no">01</span><h2><span class="en">Is this computer ready?</span><span class="zh">这台电脑能烧吗？</span></h2>
+  <p><span class="en">Checked automatically</span><span class="zh">自动检测</span></p></div>
+ <div class="checks">
+  <div class="check"><i class="led" id="c1"></i><div><b><span class="en">Browser</span><span class="zh">浏览器</span></b><span id="c1t"></span></div></div>
+  <div class="check"><i class="led" id="c2"></i><div><b><span class="en">Secure page</span><span class="zh">安全连接</span></b><span id="c2t"></span></div></div>
+  <div class="check"><i class="led" id="c3"></i><div><b><span class="en">Device</span><span class="zh">设备</span></b><span id="c3t"></span></div></div>
+ </div>
+ <div class="verdict" id="verdict"></div>
+</section>
+
+<section id="board">
+ <div class="h2"><span class="no">02</span><h2><span class="en">Choose a board and get it ready</span><span class="zh">选择板子，做好准备</span></h2></div>
+ <div class="pick">
+  <button data-b="s3"><svg viewBox="0 0 44 44"><rect x="6" y="8" width="32" height="28" rx="2"/><circle cx="22" cy="20" r="6"/><circle cx="22" cy="20" r="2.5"/><path d="M12 32h6M26 32h6"/></svg>
+   <div><b>ESP32-S3-CAM</b><span><span class="en">Camera, WiFi, control page, round screen</span><span class="zh">摄像头、WiFi、控制页、圆屏</span></span></div><i class="radio"></i></button>
+  <button data-b="uno"><svg viewBox="0 0 44 44"><rect x="5" y="9" width="34" height="26" rx="2"/><rect x="17" y="17" width="12" height="10"/><path d="M9 13h14M9 31h22M5 15h-2v6h2"/></svg>
+   <div><b>Arduino UNO</b><span><span class="en">Motors, servo, sensors, driving modes</span><span class="zh">电机、舵机、传感器、各种模式</span></span></div><i class="radio"></i></button>
+ </div>
+ <div class="steps only-uno">
+  <div class="step"><span class="n">1</span>
+   <svg viewBox="0 0 40 40"><path d="M20 6v14"/><path d="M12.5 11a12 12 0 1 0 15 0"/></svg>
+   <h3><span class="en">Power off</span><span class="zh">关电源</span></h3>
+   <p><span class="en">Turn the car's POWER switch off. The UNO is powered by USB while flashing.</span><span class="zh">把 POWER 拨到关。烧录时 UNO 由 USB 供电。</span></p></div>
+  <div class="step"><span class="n">2</span>
+   <svg viewBox="0 0 40 40"><rect x="9" y="8" width="8" height="16" rx="1"/><rect x="23" y="8" width="8" height="16" rx="1"/><path d="M13 30v4M27 30v4M8 28l4-3M22 28l4-3"/></svg>
+   <h3><span class="en">Remove D0 and D1 jumpers</span><span class="zh">拔掉 D0、D1 跳帽</span></h3>
+   <p><span class="en">On the shield, next to the DC jack. With them on, flashing fails.</span><span class="zh">在扩展板 DC 插座旁边。不拔会烧录失败。</span></p></div>
+  <div class="step"><span class="n">3</span>
+   <svg viewBox="0 0 40 40"><rect x="13" y="4" width="14" height="11" rx="1"/><path d="M17 8h6"/><path d="M20 15v6c0 6-8 4-8 10v5"/><rect x="5" y="32" width="30" height="4" rx="1"/></svg>
+   <h3><span class="en">Plug in the USB-B cable</span><span class="zh">插上 USB-B 线</span></h3>
+   <p><span class="en">The square USB port on the UNO, into the computer.</span><span class="zh">UNO 上的方口 USB，接到电脑。</span></p></div>
+  <div class="step"><span class="n">4</span>
+   <svg viewBox="0 0 40 40"><rect x="6" y="10" width="28" height="20" rx="2"/><path d="M13 20l5 5 9-10"/></svg>
+   <h3><span class="en">Driver (Windows, if needed)</span><span class="zh">驱动（Windows，按需）</span></h3>
+   <p><span class="en">Most computers recognise it by themselves. If no port appears, install the CH340 driver.</span><span class="zh">多数电脑会自动识别；找不到端口再装 CH340 驱动。</span></p></div>
+ </div>
+ <div class="steps only-s3">
+  <div class="step"><span class="n">1</span>
+   <svg viewBox="0 0 40 40"><path d="M20 6v14"/><path d="M12.5 11a12 12 0 1 0 15 0"/></svg>
+   <h3><span class="en">Power off</span><span class="zh">关电源</span></h3>
+   <p><span class="en">Turn the car's POWER switch off.</span><span class="zh">把小车的 POWER 开关拨到关。</span></p></div>
+  <div class="step"><span class="n">2</span>
+   <svg viewBox="0 0 40 40"><rect x="8" y="14" width="16" height="12" rx="1"/><path d="M12 18v4M16 18v4M20 18v4"/><path d="M24 20h6l4-4"/><path d="M30 24l4 4"/></svg>
+   <h3><span class="en">Unplug the car cable</span><span class="zh">拔下 4 芯线</span></h3>
+   <p><span class="en">Unplug the 4-wire cable from the S3-CAM's CAR port.</span><span class="zh">拔下 S3-CAM 上 CAR 口的 4 芯线。</span></p></div>
+  <div class="step"><span class="n">3</span>
+   <svg viewBox="0 0 40 40"><rect x="14" y="4" width="12" height="9" rx="3"/><path d="M17 8h6"/><path d="M20 13v8c0 6-8 4-8 10v5"/><rect x="5" y="32" width="30" height="4" rx="1"/></svg>
+   <h3><span class="en">Plug into the computer</span><span class="zh">接电脑</span></h3>
+   <p><span class="en">Use a Type-C <b>data</b> cable (charge-only cables won't work).</span><span class="zh">用 Type-C <b>数据线</b>（只能充电的线不行）。</span></p></div>
+  <div class="step"><span class="n">4</span>
+   <svg viewBox="0 0 40 40"><path d="M20 36V16"/><path d="M13 10a10 10 0 0 1 14 0"/><path d="M9 6a16 16 0 0 1 22 0"/><circle cx="20" cy="16" r="2"/></svg>
+   <h3><span class="en">Antenna fitted</span><span class="zh">装好天线</span></h3>
+   <p><span class="en">Keep the WiFi antenna plugged in. Without it the signal is much weaker.</span><span class="zh">WiFi 天线保持插好，不插信号会弱很多。</span></p></div>
+ </div>
+</section>
+
+<section id="flash">
+ <div class="h2"><span class="no">03</span><h2><span class="en">Flash</span><span class="zh">烧录</span> <span class="only-s3" style="color:var(--cyan)">· ESP32-S3-CAM</span><span class="only-uno" style="color:var(--cyan)">· Arduino UNO</span></h2>
+  <p><span class="en">About 1 minute</span><span class="zh">约 1 分钟</span></p></div>
+ <div class="flash only-uno">
+  <div class="panel ready">
+   <h3><span class="en">Tick each item, choose a program, then click Flash</span><span class="zh">逐项勾选，选择程序，再点"烧录"</span></h3>
+   <label class="tick"><input type="checkbox" class="tku"><span><span class="en">POWER is off and <b>both D0 and D1 jumpers are removed</b></span><span class="zh">POWER 已关，<b>D0、D1 两个跳帽都已拔掉</b></span></span></label>
+   <label class="tick"><input type="checkbox" class="tku"><span><span class="en">The UNO is connected with the USB-B cable</span><span class="zh">UNO 已用 USB-B 线接到电脑</span></span></label>
+   <label class="tick"><input type="checkbox" class="tku"><span><span class="en">The Arduino IDE serial monitor is closed</span><span class="zh">Arduino IDE 的串口监视器已关闭</span></span></label>
+   <div class="sel">
+    <label><input type="radio" name="unofw" value="car_main.hex" checked><span><b><span class="en">Car program</span><span class="zh">小车正式程序</span></b> <code>car_main</code> · 8.8 KB
+     <small><span class="en">Normal use: phone driving and all modes</span><span class="zh">平时用：手机开车和所有模式</span></small></span></label>
+    <label><input type="radio" name="unofw" value="car_test.hex"><span><b><span class="en">Hardware self-test</span><span class="zh">硬件自检程序</span></b> <code>car_test</code> · 14.6 KB
+     <small><span class="en">Tests motors, servo and sensors one by one through the serial monitor (115200). Flash the car program again afterwards.</span><span class="zh">用串口监视器（115200）逐项测电机、舵机、传感器。测完要再烧回正式程序。</span></small></span></label>
+   </div>
+   <div class="go">
+    <button class="big" id="unoBtn" disabled>⚡ <span class="en">Flash UNO</span><span class="zh">烧录 UNO</span></button>
+    <small id="unoHint"><span class="en">Tick all 3 items to unlock</span><span class="zh">勾完 3 项后解锁</span></small>
+   </div>
+   <div class="bar"><i id="unoBar"></i></div>
+   <div class="stat"><span id="unoPhase">—</span><b id="unoPct">0%</b></div>
+   <div class="msg" id="unoMsg"></div>
+   <div class="log" id="unoLog"></div>
+   <p class="hint"><span class="en">In the port list choose <b>USB-SERIAL CH340</b> or <b>Arduino Uno</b> (macOS: <b>cu.usbserial…</b> / <b>cu.usbmodem…</b>).</span>
+   <span class="zh">端口选 <b>USB-SERIAL CH340</b> 或 <b>Arduino Uno</b>（macOS 叫 <b>cu.usbserial…</b> 或 <b>cu.usbmodem…</b>）。</span></p>
+  </div>
+  <figure class="board panel">
+   <img data-src-en="img/jumper-en.png" data-src-zh="img/jumper-zh.png" alt="D0 D1 jumpers">
+   <figcaption><span class="en"><b>①</b> POWER off · <b>②③</b> pull both jumpers straight up. Put them back after flashing, or the UNO can't talk to the camera board.</span>
+   <span class="zh"><b>①</b> 关 POWER · <b>②③</b> 两个跳帽竖直拔起。烧完要插回去，否则 UNO 和摄像头板不能通信。</span></figcaption>
+  </figure>
+ </div>
+ <div class="flash only-s3">
+  <div class="panel ready">
+   <h3><span class="en">Tick each item, then click Install</span><span class="zh">逐项勾选，再点"安装"</span></h3>
+   <label class="tick"><input type="checkbox" class="tk"><span><span class="en">POWER is off and the 4-wire cable is unplugged</span><span class="zh">POWER 已关，4 芯线已拔</span></span></label>
+   <label class="tick"><input type="checkbox" class="tk"><span><span class="en">The S3-CAM is connected with a data cable</span><span class="zh">S3-CAM 已用数据线接到电脑</span></span></label>
+   <label class="tick"><input type="checkbox" class="tk"><span><span class="en">I'm using Chrome or Edge on a computer</span><span class="zh">我用的是电脑上的 Chrome 或 Edge</span></span></label>
+   <div class="go locked" id="go">
+    <esp-web-install-button manifest="manifest.json">
+     <button slot="activate" class="big">⚡ <span class="en">Install firmware</span><span class="zh">安装固件</span></button>
+     <div slot="unsupported" class="warnbox"><span class="en">This browser can't flash. Open this page in Chrome or Edge on a computer.</span><span class="zh">这个浏览器不能烧录，请用电脑上的 Chrome 或 Edge 打开本页。</span></div>
+     <div slot="not-allowed" class="warnbox"><span class="en">Flashing needs a secure (HTTPS) page.</span><span class="zh">烧录需要 HTTPS 网页。</span></div>
+    </esp-web-install-button>
+    <small id="gohint"><span class="en">Tick all 3 items to unlock</span><span class="zh">勾完 3 项后解锁</span></small>
+   </div>
+   <p class="hint"><span class="en">In the port list choose <b>USB JTAG/serial debug unit</b> (Windows may show <b>USB Serial Device</b>; macOS shows <b>cu.usbmodem…</b>). When asked, choose <b>Erase</b> for a clean install.</span>
+   <span class="zh">端口选 <b>USB JTAG/serial debug unit</b>（Windows 也可能叫 <b>USB 串行设备</b>，macOS 叫 <b>cu.usbmodem…</b>）。提示是否擦除时选<b>擦除</b>，烧得更干净。</span></p>
+  </div>
+  <figure class="board panel">
+   <img data-src-en="img/board-en.png" data-src-zh="img/board-zh.png" alt="ESP32-S3-CAM">
+   <figcaption><span class="en"><b>①</b> Type-C for flashing · <b>③</b> RST · <b>④</b> BOOT · <b>⑤</b> CAR port (unplug before flashing)</span>
+   <span class="zh"><b>①</b> Type-C 烧录口 · <b>③</b> RST 复位键 · <b>④</b> BOOT 键 · <b>⑤</b> CAR 小车口（烧录前拔掉）</span></figcaption>
+  </figure>
+ </div>
+</section>
+
+<section id="after">
+ <div class="h2"><span class="no">04</span><h2><span class="en">After flashing</span><span class="zh">烧完之后</span></h2></div>
+ <div class="panel only-uno"><div class="tl">
+  <div><i>D0</i><b><span class="en">Jumpers back on</span><span class="zh">插回跳帽</span></b><span><span class="en">Put the D0 and D1 jumpers back on the shield.</span><span class="zh">把 D0、D1 跳帽插回扩展板。</span></span></div>
+  <div><i>USB</i><b><span class="en">Unplug USB</span><span class="zh">拔掉 USB</span></b><span><span class="en">The UNO restarts with the new program when it powers up again.</span><span class="zh">再次上电时 UNO 就运行新程序。</span></span></div>
+  <div><i>ON</i><b><span class="en">POWER on</span><span class="zh">打开 POWER</span></b><span><span class="en">Motors stay still; the buzzer (if fitted) beeps once.</span><span class="zh">电机不动；装了蜂鸣器会响一声。</span></span></div>
+  <div><i>GO</i><b><span class="en">Check on the phone</span><span class="zh">手机上看</span></b><span><span class="en">On the control page the <b>UNO</b> light turns green and the battery voltage shows.</span><span class="zh">控制页顶栏 <b>UNO</b> 灯变绿、显示电池电压。</span></span></div>
+ </div></div>
+ <div class="panel only-s3"><div class="tl">
+  <div><i>RST</i><b><span class="en">Press RST once</span><span class="zh">按一下 RST</span></b><span><span class="en">The board restarts with the new program.</span><span class="zh">板子用新程序重新启动。</span></span></div>
+  <div><i>RGB</i><b><span class="en">Screen self-test</span><span class="zh">屏幕自检</span></b><span><span class="rgb"><s style="background:#ff3d3d"></s><s style="background:#2ee66b"></s><s style="background:#3d7bff"></s></span> <span class="en">Red, green, blue flash on the round screen.</span><span class="zh">圆屏依次闪红、绿、蓝。</span></span></div>
+  <div><i>QR</i><b><span class="en">QR code appears</span><span class="zh">出现二维码</span></b><span><span class="en">With hotspot name UNO-CAR-xxxx and password 12345678.</span><span class="zh">下面是热点名 UNO-CAR-xxxx 和密码 12345678。</span></span></div>
+  <div><i>GO</i><b><span class="en">Reconnect and drive</span><span class="zh">接回线，开车</span></b><span><span class="en">Unplug USB, plug the 4-wire cable back, POWER on, scan the code.</span><span class="zh">拔 USB、插回 4 芯线、开 POWER，手机扫码。</span></span></div>
+ </div></div>
+</section>
+
+<section id="faq">
+ <div class="h2"><span class="no">05</span><h2><span class="en">Troubleshooting</span><span class="zh">常见问题</span></h2></div>
+ <details class="only-s3"><summary><span class="en">No port shows up in the list</span><span class="zh">列表里找不到端口</span></summary><div class="a">
+  <ul><li><span class="en">Try another cable: many Type-C cables only charge.</span><span class="zh">换一根线：很多 Type-C 线只能充电。</span></li>
+  <li><span class="en">Flip the Type-C plug over and try again.</span><span class="zh">把 Type-C 插头翻过来再插一次。</span></li>
+  <li><span class="en">Enter download mode by hand: hold <b>BOOT</b>, press and release <b>RST</b>, release <b>BOOT</b>, then click Install again.</span><span class="zh">手动进下载模式：按住 <b>BOOT</b>，按一下 <b>RST</b>，松开 <b>BOOT</b>，再点"安装"。</span></li></ul></div></details>
+ <details class="only-uno"><summary><span class="en">UNO: "Can't reach the UNO" (no sync)</span><span class="zh">UNO：提示"联系不上 UNO"</span></summary><div class="a">
+  <ul><li><span class="en">The D0 and D1 jumpers are still on: this is the most common cause.</span><span class="zh">D0、D1 跳帽没拔：最常见的原因。</span></li>
+  <li><span class="en">Wrong port: pick the one that appears only when the UNO is plugged in.</span><span class="zh">端口选错了：选插上 UNO 才出现的那个。</span></li>
+  <li><span class="en">Another program (Arduino IDE serial monitor, another flasher tab) is using the port. Close it and try again.</span><span class="zh">端口被别的程序占用（Arduino IDE 串口监视器、另一个烧录网页），关掉再试。</span></li>
+  <li><span class="en">Press the RESET button on the shield right after clicking Flash.</span><span class="zh">点"烧录"后马上按一下扩展板上的复位键。</span></li></ul></div></details>
+ <details class="only-uno"><summary><span class="en">UNO: no port in the list</span><span class="zh">UNO：列表里没有端口</span></summary><div class="a">
+  <span class="en">Most kit UNO boards use a CH340 USB chip. Windows 10/11 and macOS usually have the driver built in; if not, install CH341SER from the chip maker WCH (also in the Chinese download pack), unplug and plug the UNO in again.</span>
+  <span class="zh">套件的 UNO 多数用 CH340 USB 芯片。Windows 10/11 和 macOS 一般自带驱动；没有的话装沁恒官网的 CH341SER（资料包"03-驱动和软件"里也有），装完重新插一次 UNO。</span></div></details>
+ <details class="only-uno"><summary><span class="en">UNO: flashed, but the car doesn't respond on the phone</span><span class="zh">UNO：烧好了，但手机控制没反应</span></summary><div class="a">
+  <span class="en">Put the D0 and D1 jumpers back on. If you flashed the self-test program, flash the car program again.</span>
+  <span class="zh">把 D0、D1 跳帽插回去。如果烧的是自检程序，要再烧回小车正式程序。</span></div></details>
+ <details><summary><span class="en">Flashing stops halfway or says "failed"</span><span class="zh">烧到一半停了或提示失败</span></summary><div class="a">
+  <span class="en">Close the Arduino IDE serial monitor and any other program using the port, plug the board straight into the computer (not a hub), enter download mode by hand as above and try again.</span>
+  <span class="zh">关掉 Arduino IDE 的串口监视器等占用端口的程序，板子直接插电脑（不要经过 USB 集线器），按上面方法手动进下载模式后再试。</span></div></details>
+ <details class="only-s3"><summary><span class="en">Flashing finished but the screen stays black</span><span class="zh">烧完了，但屏幕不亮</span></summary><div class="a">
+  <span class="en">Press RST once. If it stays black, check the round screen is pushed fully onto its header, pin for pin.</span>
+  <span class="zh">先按一下 RST。还不亮就检查圆屏是否插到底、针脚一一对齐。</span></div></details>
+ <details><summary><span class="en">The control page is in the wrong language</span><span class="zh">控制页语言不对</span></summary><div class="a">
+  <span class="en">The page follows your phone's language. To change it, tap Setup and the EN / 中文 button; the round screen switches too.</span>
+  <span class="zh">控制页默认跟手机语言。要切换：点"设置"，再点 EN / 中文 按钮，圆屏也会跟着切换。</span></div></details>
+ <details><summary><span class="en">Do I need to flash both boards?</span><span class="zh">两块板都要烧吗？</span></summary><div class="a">
+  <span class="en">Kits ship with both boards flashed. Re-flash a board only to update it or to undo your own changes. Both run the same version from this page, so they always match.</span>
+  <span class="zh">套件出厂两块板都烧好了。只有升级或者想恢复自己改过的程序时才需要重烧。用本页烧的两块板版本是配套的。</span></div></details>
+ <details><summary><span class="en">Can I flash from a phone or tablet?</span><span class="zh">能用手机或平板烧吗？</span></summary><div class="a">
+  <span class="en">No. Browsers on phones and tablets can't reach USB serial ports. Use a Windows, macOS or Linux computer.</span>
+  <span class="zh">不能。手机和平板的浏览器访问不了 USB 串口，请用 Windows、macOS 或 Linux 电脑。</span></div></details>
+</section>
+
+<section id="files">
+ <div class="h2"><span class="no">06</span><h2><span class="en">Files and command line</span><span class="zh">文件和命令行</span></h2>
+  <p><span class="en">For advanced users</span><span class="zh">给进阶用户</span></p></div>
+ <div class="dl">
+  <a class="file" href="esp32s3cam_car.merged.bin" download><svg viewBox="0 0 30 30"><path d="M8 3h10l6 6v18H8z"/><path d="M18 3v6h6"/><path d="M16 13v9M12 18l4 4 4-4"/></svg>
+   <div><b>esp32s3cam_car.merged.bin</b><span>ESP32-S3-CAM · 1.5 MB · <span class="en">flash at 0x0</span><span class="zh">从 0x0 烧</span></span></div></a>
+  <a class="file" href="car_main.hex" download><svg viewBox="0 0 30 30"><path d="M8 3h10l6 6v18H8z"/><path d="M18 3v6h6"/><path d="M16 13v9M12 18l4 4 4-4"/></svg>
+   <div><b>car_main.hex</b><span>Arduino UNO · 8.8 KB</span></div></a>
+  <a class="file" href="car_test.hex" download><svg viewBox="0 0 30 30"><path d="M8 3h10l6 6v18H8z"/><path d="M18 3v6h6"/><path d="M16 13v9M12 18l4 4 4-4"/></svg>
+   <div><b>car_test.hex</b><span>Arduino UNO · <span class="en">self-test</span><span class="zh">自检</span> · 14.6 KB</span></div></a>
+  <a class="file" href="manifest.json"><svg viewBox="0 0 30 30"><path d="M8 3h10l6 6v18H8z"/><path d="M18 3v6h6"/><path d="M12 15h8M12 19h8M12 23h5"/></svg>
+   <div><b>manifest.json</b><span>ESP Web Tools</span></div></a>
+ </div>
+ <div class="cmd"><div class="lbl">ESP32-S3-CAM · esptool <span class="en">(replace COM5 with your port)</span><span class="zh">（COM5 换成你的端口）</span></div>
+  <pre>esptool --chip esp32s3 --port COM5 --baud 921600 write_flash 0x0 esp32s3cam_car.merged.bin</pre><button>Copy</button></div>
+ <div class="cmd"><div class="lbl">Arduino UNO · avrdude <span class="en">(remove the D0 / D1 jumpers first)</span><span class="zh">（先拔 D0、D1 跳帽）</span></div>
+  <pre>avrdude -p atmega328p -c arduino -P COM4 -b 115200 -U flash:w:car_main.hex:i</pre><button>Copy</button></div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+ <div>DevDomi Video Smart Car · <span class="en">Firmware</span><span class="zh">固件</span> 2026.12.13 · MIT License</div>
+ <div><span class="en">Built with</span><span class="zh">基于</span> <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">ESP Web Tools</a></div>
+</div></footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const T=(en,zh)=>document.documentElement.lang==='zh'?zh:en;
+function setLang(l){
+ document.documentElement.lang=l;localStorage.setItem('flLang',l);
+ document.querySelectorAll('[data-src-en]').forEach(i=>i.src=i.dataset['src'+(l==='zh'?'Zh':'En')]);
+ document.title=T('DevDomi Video Car · Web Flasher','DevDomi 视频小车 · 网页烧录');
+ runChecks();
+}
+function led(id,state,text){$('#'+id).className='led '+state;$('#'+id+'t').textContent=text}
+function runChecks(){
+ const serial='serial' in navigator, secure=window.isSecureContext,
+  mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+ const ua=navigator.userAgent, name=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':T('Unknown','未知');
+ led('c1',serial?'ok':'bad',serial?T(name+' supports USB flashing',name+' 支持 USB 烧录'):T(name+" can't flash. Use Chrome or Edge",name+' 不能烧录，请用 Chrome 或 Edge'));
+ led('c2',secure?'ok':'bad',secure?T('HTTPS or local page','HTTPS 或本机网页'):T('Open this page over HTTPS','请用 HTTPS 打开本页'));
+ led('c3',mobile?'bad':'ok',mobile?T('Phones and tablets are not supported','手机和平板不支持'):T('Computer','电脑'));
+ const ok=serial&&secure&&!mobile, v=$('#verdict');
+ v.className='verdict'+(ok?'':' bad');
+ v.textContent=ok?T('✓ All good. Get the board ready and flash below.','✓ 全部通过，按下面准备好板子就能烧。'):T('✗ This computer or browser can\'t flash yet. Fix the red items above.','✗ 现在还不能烧，先处理上面红色的项目。');
+}
+function refreshGo(){
+ const all=[...document.querySelectorAll('.tk')].every(c=>c.checked);
+ $('#go').classList.toggle('locked',!all);$('#gohint').style.visibility=all?'hidden':'visible';
+}
+document.querySelectorAll('.tk').forEach(c=>c.addEventListener('change',refreshGo));
+document.querySelectorAll('.cmd button').forEach(b=>b.addEventListener('click',()=>{
+ navigator.clipboard.writeText(b.previousElementSibling.textContent).then(()=>{b.textContent='✓';setTimeout(()=>b.textContent='Copy',1200)})}));
+// ---- board picker ----
+function setBoard(b){document.body.dataset.board=b;localStorage.setItem('flBoard',b);
+ document.querySelectorAll('.pick button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));}
+document.querySelectorAll('.pick button').forEach(x=>x.addEventListener('click',()=>setBoard(x.dataset.b)));
+setBoard(/board=uno/.test(location.search+location.hash)?'uno':/board=s3/.test(location.search+location.hash)?'s3':(localStorage.getItem('flBoard')||'s3'));
+// ---- UNO flasher ----
+let unoBusy=false;
+function refreshUno(){const all=[...document.querySelectorAll('.tku')].every(c=>c.checked);
+ $('#unoBtn').disabled=!all||unoBusy;$('#unoHint').style.visibility=all?'hidden':'visible';}
+document.querySelectorAll('.tku').forEach(c=>c.addEventListener('change',refreshUno));
+const L2=(en,zh)=>`<span class="en">${en}</span><span class="zh">${zh}</span>`;
+function unoMsg(cls,en,zh){const m=$('#unoMsg');m.className='msg show '+cls;m.innerHTML=L2(en,zh)}
+function unoLog(t){const l=$('#unoLog');l.classList.add('show');l.textContent+=t+'\n';l.scrollTop=1e9}
+$('#unoBtn').addEventListener('click',async()=>{
+ if(!('serial' in navigator)){unoMsg('err',"This browser can't flash. Use Chrome or Edge on a computer.",'这个浏览器不能烧录，请用电脑上的 Chrome 或 Edge。');return}
+ let port;try{port=await navigator.serial.requestPort()}catch(e){return}
+ const fw=document.querySelector('input[name=unofw]:checked').value;
+ unoBusy=true;refreshUno();$('#unoLog').textContent='';$('#unoBar').style.width='0';
+ unoMsg('',`Flashing ${fw}… keep the cable plugged in.`,`正在烧录 ${fw}……不要拔线。`);
+ try{
+  const {flashUno}=await import('./uno-flash.js');
+  const hexText=await (await fetch(fw,{cache:'no-cache'})).text();
+  const n=await flashUno(port,hexText,{onLog:unoLog,onProgress:(ph,f)=>{
+   const pct=Math.round((ph==='write'?f*0.7:0.7+f*0.3)*100);
+   $('#unoBar').style.width=pct+'%';$('#unoPct').textContent=pct+'%';
+   $('#unoPhase').innerHTML=ph==='write'?L2('Writing','写入中'):L2('Verifying','校验中');}});
+  $('#unoPhase').innerHTML=L2('Done','完成');
+  unoMsg('ok',`✓ Done: ${n} bytes written and verified. Now put the D0 and D1 jumpers back on.`,`✓ 烧录完成：写入并校验 ${n} 字节。现在把 D0、D1 跳帽插回去。`);
+ }catch(e){
+  unoLog('error: '+e.message);$('#unoPhase').innerHTML=L2('Failed','失败');
+  if(/NOSYNC|no response/.test(e.message))unoMsg('err',"✗ Can't reach the UNO. Check the D0 and D1 jumpers are removed and the right port is chosen, then try again. See Troubleshooting below.",'✗ 联系不上 UNO。检查 D0、D1 跳帽是否拔掉、端口是否选对，再试一次。见下面"常见问题"。');
+  else if(/open|busy|Failed to open/i.test(e.message))unoMsg('err','✗ The port is in use. Close the Arduino IDE serial monitor or other flasher tabs and try again.','✗ 端口被占用。关掉 Arduino IDE 串口监视器或其他烧录网页后再试。');
+  else unoMsg('err','✗ Flashing failed: '+e.message,'✗ 烧录失败：'+e.message);
+ }finally{unoBusy=false;refreshUno();}
+});
+refreshUno();
+$('#lang').addEventListener('click',()=>setLang(document.documentElement.lang==='zh'?'en':'zh'));
+setLang(localStorage.getItem('flLang')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en'));
+refreshGo();
+</script>
+</body>
+</html>

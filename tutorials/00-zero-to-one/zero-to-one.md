@@ -18,7 +18,7 @@
 
 > About the pictures: images marked **🖼️ Illustration** are computer renders or drawings and may look slightly different from the real parts. Spots marked **📷 Photo to come** will be replaced with real photos later.
 >
-> The car's control web page and round screen currently show **Chinese** text. Wherever a button appears, this tutorial gives the Chinese label followed by its English meaning, e.g. 停车 (Stop).
+> Language: the control web page follows your phone's language (English, or Chinese if your phone is set to Chinese). To switch, open **Setup** and tap **EN / 中文** at the top. The round screen follows the page; its first QR-code page shows both languages.
 
 ---
 
@@ -59,7 +59,7 @@ The two boards talk over a single 4-wire cable.
 
 ### 1.3 Video → the ESP32-S3-CAM camera board
 
-**What it does**: streams the camera picture to your phone in real time. On the web page you can tap 拍照 (Photo) to save a picture, 高清 (HD) to switch resolution, and 翻转 (Flip) to turn the picture upside down (useful if the camera is mounted the other way up).
+**What it does**: streams the camera picture to your phone in real time. On the web page you can tap **Photo** to save a picture, **HD** to switch resolution, and Flip to turn the picture upside down (useful if the camera is mounted the other way up).
 
 **How it works**:
 
@@ -76,8 +76,9 @@ The two boards talk over a single 4-wire cable.
 | 4 | BOOT button | Used to enter flashing mode by hand if flashing fails (see [5.2](#s5-2)) |
 | 5 | Car port (5V G TX RX) | 4-wire cable to the shield's ESP32 port |
 | 6 | PWR LED | On whenever the board has power |
-| 7 | User LED IO21 | Controlled by the 灯光 (Light) button on the web page (this board has no high-power flash LED) |
+| 7 | User LED IO21 | Controlled by the Light button on the web page (this board has no high-power flash LED) |
 | 8 | Screen header | On the back; the rear round screen plugs in here |
+| 9 | Antenna socket (IPEX) | On the module on the back; the external WiFi antenna plugs in here. **The antenna is required**: this board's module has no antenna of its own, and without one the link drops and the video stutters |
 
 ![ESP32-S3-CAM back](../media/z/s3cam-bottom-mark.png)
 
@@ -104,17 +105,19 @@ The control page looks like this (phone held upright):
 |---|---|---|
 | 1 | Video box | Live picture; current mode at top left, distance ahead at top right |
 | 2 | Arrow pad | Hold to drive, release to stop; while going forward, hold left/right to turn as you drive |
-| 3 | 停车 (Stop) | Tap at any time and the car stops at once |
-| 4 | Modes | 手动 (Manual) / 避障 (Avoid) / 巡线 (Line) / 跟随 (Follow) / 雷达 (Radar) |
-| 5 | Functions | 灯光 (Light), 拍照 (Photo), 设置 (Settings: join WiFi, rename the car), 翻转 (Flip), 高清 (HD) |
-| 6 | 速度 (Speed) | Start around 50% the first time |
+| 3 | **STOP** | Tap at any time and the car stops at once |
+| 4 | Modes | Manual / Avoid / Line / Follow / Radar |
+| 5 | Functions | Light, **Photo**, Setup (join WiFi, rename the car), Flip, **HD** |
+| 6 | Speed | Start around 50% the first time |
 | 7 | Radar map | Obstacles found by the ultrasonic sensor; green is far, orange is near |
 
 Turn the phone sideways and the page switches to "racing mode":
 
 ![Landscape layout](../media/z/ui-landscape.png)
 
-Get to know the small indicators in the top bar too: **signal strength** (e.g. -52dBm; the closer to 0, the better), the green **UNO** light (the two brains are talking), and **battery**.
+Get to know the small indicators in the top bar too: **signal strength** (e.g. -52dBm; the closer to 0, the better), the green **UNO** light (the two brains are talking), **battery**, and **chip temperature**.
+
+> 🌐 **Language**: the control page shows English or Chinese to match your phone. To switch, tap **Setup**, then **EN / 中文** at the top right. The rear round screen follows the control page; its start-up QR page shows both languages.
 
 > Besides joining the car's own hotspot, the car and your phone can both join your home WiFi or your phone's hotspot, so your phone stays online while you drive. See the advanced lesson [5.3 One more way to connect](../unit5/5.3-phone-hotspot.md). You can skip it for now.
 
@@ -173,7 +176,7 @@ Get to know the small indicators in the top bar too: **signal strength** (e.g. -
 **How it works**:
 
 - The **HC-SR04 ultrasonic module** has two "eyes": one sends out a sound too high for people to hear, the other listens for the echo. From the time the sound takes to go and come back, it works out the distance (sound travels about 340 m per second in air).
-- The **SG90 servo** is a small motor that turns to an exact angle. The ultrasonic sensor sits on the servo, so when the servo turns, the sensor "turns its head". The 舵机 (Servo) slider on the web page turns it by hand.
+- The **SG90 servo** is a small motor that turns to an exact angle. The ultrasonic sensor sits on the servo, so when the servo turns, the sensor "turns its head". The **Servo** slider on the web page turns it by hand.
 
 > 📷 **Photo to come Z-03** | Close-up of the front: ultrasonic module mounted on the servo.
 
@@ -189,7 +192,7 @@ Get to know the small indicators in the top bar too: **signal strength** (e.g. -
 - A white floor reflects the IR light back and the receiver sees it; black tape absorbs the light and the receiver sees nothing. So each channel can tell "white or black below me".
 - The 4 channels sit in a row. The UNO checks which ones are over the line, so it knows whether the car has drifted left or right, then speeds up the wheels on one side to pull the car back onto the line. This is called **proportional control**: the further off the line, the harder it corrects.
 
-**How to play**: lay a loop track on a white floor or white paper with black electrical tape about 2 cm wide (keep the bends gentle), put the car on the line, and tap **巡线 (Line)** on the web page.
+**How to play**: lay a loop track on a white floor or white paper with black electrical tape about 2 cm wide (keep the bends gentle), put the car on the line, and tap **Line** on the web page.
 
 > 📷 **Photo to come Z-04** | Line sensor under the car, showing the 4 IR pairs and the module's indicator LEDs.
 
@@ -223,10 +226,11 @@ The **car shield** plugs on top of the UNO and brings power, motor drivers and e
 
 ### 1.10 Power → 18650 cells and the shield's power circuit
 
-- The battery is **2 × 18650 Li-ion cells** in series: about 8.4 V when full; recharge when it drops to around 6.4 V.
+- The battery is **2 × 18650 Li-ion cells** in series: about 8.4 V when full.
+- Below **6.8 V** the web page and round screen show "Battery low": time to recharge. Below **6.4 V** for 3 seconds the car stops by itself to protect the cells.
 - The battery box's DC plug goes into the shield's DC 7.4V jack. The shield input has **reverse-polarity protection** and a **resettable fuse**: if the plug is reversed or something shorts, it cuts off and protects everything behind it.
 - Battery voltage goes straight to the motors. A buck converter on the shield steps it down to 5 V for the other modules (servo, S3-CAM, sensors).
-- The UNO keeps measuring the battery voltage: when it gets low, the web page warns you; if it drops further, the car stops by itself to protect the cells.
+- The UNO keeps measuring the battery voltage; you can see it in the web page's top bar and on the rear round screen.
 
 > ⚠️ Use only a battery box or cells **with a protection circuit**. See [Chapter 8](#ch8) for Li-ion safety.
 
@@ -248,14 +252,15 @@ Tip the parts out on a table and tick them off one by one.
 | TT motor + wheel | 4 each | Four-wheel drive |
 | Arduino UNO + car shield | 1 each | Command center |
 | ESP32-S3-CAM board + OV2640 camera + 1.28" round screen | 1 each | Video, wireless, status screen |
+| 2.4 GHz external WiFi antenna (IPEX plug) | 1 | WiFi for the S3-CAM, **required** |
 | SG90 servo + HC-SR04 ultrasonic + ultrasonic bracket | 1 each | Obstacle ranging |
 | 4-channel IR line sensor | 1 | Line following |
 | 2 × 18650 battery box (with DC plug) + 18650 cells | 1 + 2 | Power |
 | Cables: motor cable ×4, 6-wire line cable, 4-wire ultrasonic cable, 4-wire S3-CAM cable | 1 set | Connections |
-| M3 standoffs, M3 screws and nuts, motor brackets, cable ties | 1 bag | Fixing |
+| M3 standoffs, M3 screws and nuts, M2 screws (for the servo), servo-horn screws, motor brackets, cable ties | 1 bag | Fixing |
 | USB cables: USB-B for the UNO, Type-C **data** cable for the S3-CAM | 1 each | Flashing |
 
-> Exact quantities follow the kit's packing list (to be confirmed).
+> Exact quantities follow the packing list in the box.
 
 > 📷 **Photo to come Z-05** | Top-down shot of all parts laid out on a table, each labeled.
 
@@ -332,13 +337,17 @@ Study the pictures below and remember where each module goes before you start.
 
 1. **Camera**: lift the small latch on the S3-CAM ribbon socket, push the camera ribbon all the way in (gold contacts toward the board), then press the latch down. Lens facing up (see silkscreen CAMERA LENS UP).
 2. **Round screen**: line the screen's 8 pins up with the 8-pin socket on the back of the S3-CAM and push in. **Check the pin order before you push**: both sides start at GND and go GND, VCC, SCL, SDA, RES, DC, CS, BLK, one to one.
-3. Fix the S3-CAM to the camera bracket at the front with two M3 screws through its two mounting holes.
+3. **Antenna**: line the small round plug on the antenna lead up with the antenna socket on the module on the back of the S3-CAM and press it **straight down** until it clicks softly. Stick the antenna itself to the car body with double-sided tape, **high up and near the edge**, not on the battery, a motor or metal parts, and keep the lead away from the wheels.
+4. Fix the S3-CAM to the camera bracket at the front with two M3 screws through its two mounting holes.
 
-> ⚠️ The camera ribbon is thin; never fold it sharply. **Power off** before plugging in the ribbon or the screen.
+> ⚠️ The camera ribbon is thin; never fold it sharply. **Power off** before plugging in the ribbon, the screen or the antenna. The antenna plug is tiny: press it straight on and pull it straight off, never pry it sideways, and don't plug and unplug it again and again.
+
+> ⚠️ **Always fit the antenna.** This board's module (ESP32-S3-WROOM-1U) has no antenna of its own. Without one the signal is much weaker (about 17 dB weaker in our test), so the link drops and the video stutters as soon as the car moves a little further away.
 
 > 📷 **Photo to come Z-12** | Camera ribbon inserted and latch closed.
 > 📷 **Photo to come Z-13** | Round screen on the back of the S3-CAM, silkscreen matching pin for pin.
 > 📷 **Photo to come Z-14** | S3-CAM fitted on its bracket.
+> 📷 **Photo to come Z-14a** | Antenna plug seated on the S3-CAM antenna socket, and where the antenna is stuck on the car body.
 
 ✅ **Checkpoint**: shake the car gently; nothing is loose, and the wheels don't touch any cable when they turn.
 
@@ -394,7 +403,7 @@ Tie the cables to the chassis with cable ties. Check two things:
 | Look at | Normal |
 |---|---|
 | UNO | Power LED on |
-| S3-CAM | PWR LED on |
+| S3-CAM | PWR LED on; antenna fitted |
 | Rear round screen | Lights up and shows a QR code (before the firmware is flashed it may be black or show something else; that's fine) |
 | Smell, touch | No burning smell, no hot parts |
 
@@ -477,6 +486,17 @@ The S3-CAM uses the **built-in USB** of the ESP32-S3 chip; Windows 10/11 recogni
 
 ✅ **Checkpoint**: Device Manager shows two COM numbers, one for the UNO and one for the S3-CAM, and they are different.
 
+### 4.6 Using a Mac (macOS)?
+
+Most steps are the same; only finding the port differs:
+
+1. Download the **macOS** version of Arduino IDE from arduino.cc and drag it into Applications.
+2. There's no Device Manager: plug in the board and look at the **Port** drop-down in Arduino IDE.
+   - Genuine UNO: `/dev/cu.usbmodem…`
+   - CH340 UNO: `/dev/cu.wchusbserial…` or `/dev/cu.usbserial-…`. If it doesn't appear, download the **CH34x macOS driver** from the WCH website, install it, allow it under System Settings → Privacy & Security when asked, then replug the board.
+   - S3-CAM: `/dev/cu.usbmodem…` (no driver needed)
+3. Not sure which is which? Unplug one board and see which port disappears.
+
 🎉 **Chapter 4 done!** Your flashing tools are ready.
 
 ---
@@ -494,7 +514,13 @@ The car has two brains, so there are two programs to flash:
 
 > The programs are in the `firmware` folder of this repository. Keep **each whole folder**: one program is made of several files in the same folder.
 
+> 🌐 **One-click web flashing (no Arduino IDE needed)**: on a computer, open **https://xiaojchen.github.io/video-smart-car/flasher/** in Chrome or Edge, choose a board and click the button. It works for both boards. Scan the code below with your phone to save the address or send it to your computer (a phone can't flash by itself). It's the easiest way to restore or update the factory programs; use the Arduino IDE steps below when you want to change the code.
+>
+> <img src="../media/z/flasher-qr.svg" alt="Web flasher QR code" width="150">
+
 ### 5.1 Flash the UNO
+
+> 💡 **No Arduino IDE?** The web flasher (address and QR code at the start of this chapter) can flash the UNO too: choose "Arduino UNO", follow the on-page steps and click "Flash UNO". You still need to switch POWER off, remove the D0/D1 jumpers, and put them back afterwards, as in the steps below.
 
 1. **Turn the POWER switch off.**
 2. **Remove the two jumpers D0 and D1 on the shield** (put them somewhere safe).
@@ -519,6 +545,8 @@ The car has two brains, so there are two programs to flash:
 <a id="s5-2"></a>
 
 ### 5.2 Flash the ESP32-S3-CAM
+
+> 💡 **Don't want to compile?** Open the **web flasher** (address and QR code at the start of this chapter) in Chrome or Edge on a computer, choose "ESP32-S3-CAM", plug it in and click "Install firmware". No ESP32 core, no libraries, none of the five settings below. Use the Arduino IDE steps below when you want to change the program yourself.
 
 1. **Turn the POWER switch off** and unplug the 4-wire cable from the S3-CAM's car port.
 2. Connect the S3-CAM to the computer with the Type-C data cable.
@@ -563,9 +591,12 @@ The car has two brains, so there are two programs to flash:
 
 ### 6.1 Power on
 
-1. Check: D0 and D1 jumpers on; 4-wire cable plugged in; cells in.
+1. Check: D0 and D1 jumpers on; 4-wire cable plugged in; **antenna fitted**; cells in.
 2. Turn the POWER switch on and wait about 10 seconds for the camera to start.
 3. The rear round screen shows a **WiFi QR code** and the hotspot name UNO-CAR-xxxx.
+4. **Fit the servo horn (first power-on only)**: at start-up the program has turned the servo to the middle (90°). If you skipped the horn in step [2.6](#ch2), turn POWER off, push the horn onto the servo shaft with the ultrasonic sensor facing **straight ahead**, tighten the horn screw, and turn POWER back on.
+
+✅ **Checkpoint**: the ultrasonic sensor faces straight ahead; dragging the **Servo** slider on the web page to both ends turns it left and right without hitting the body or any cable.
 
 ### 6.2 Connect your phone to the car
 
@@ -597,20 +628,20 @@ Before driving, make sure all four wheels turn the right way:
 ### 6.4 Drive!
 
 1. **Warm up**: forward, reverse and a spin on open floor. While going forward, hold ◀ or ▶ to turn as you drive.
-2. **Safety test**: tap 停车 (Stop) while driving and the car stops at once. Turn off your phone's WiFi and the car stops by itself within 1 second.
+2. **Safety test**: tap **STOP** while driving and the car stops at once. Turn off your phone's WiFi and the car stops by itself within 1 second.
 3. **Bump test**: drive slowly toward a wall. Once it's too close, ▲ won't move the car further forward, but you can still reverse and turn.
 4. **Try the automatic modes**:
 
 | Mode | How to play |
 |---|---|
-| 避障 (Avoid) | Put the car on a floor with chair legs and boxes; it steers around them |
-| 跟随 (Follow) | Hold your palm 20 cm in front of the car and walk slowly; it follows. Pull your hand back and it reverses |
-| 雷达 (Radar) | The car stays still and the ultrasonic sensor sweeps; watch the radar map |
-| 巡线 (Line) | Lay a loop of black tape on a white floor, put the car on the line, tap 巡线 (Line); it follows the line |
+| Avoid | Put the car on a floor with chair legs and boxes; it steers around them |
+| Follow | Hold your palm 20 cm in front of the car and walk slowly; it follows. Pull your hand back and it reverses |
+| Radar | The car stays still and the ultrasonic sensor sweeps; watch the radar map |
+| Line | Lay a loop of black tape on a white floor, put the car on the line, tap Line; it follows the line |
 
 Tap any arrow key to return to manual mode at any time.
 
-5. **Photo**: tap 拍照 (Photo) and the picture is saved to your phone.
+5. **Photo**: tap **Photo** and the picture is saved to your phone.
 6. **Landscape**: turn your phone sideways for racing mode.
 
 > 📷 **Video to come Z-29** | 30 seconds: phone screen recording cut together with shots of the car, including forward, turning and reversing.
@@ -622,6 +653,8 @@ Tap any arrow key to return to manual mode at any time.
 **What next**:
 
 - Have the car and your phone both join home WiFi or a phone hotspot, so your phone stays online while you drive: [5.3 One more way to connect](../unit5/5.3-phone-hotspot.md)
+- Understand how phone control works: [5.2 Phone control and first-person driving](../unit5/5.2-phone-control.md)
+- Write your own line-following program: [4.3 Line-following car](../unit4/4.3-line.md)
 - More lessons (how motors work, an ultrasonic ruler, writing your own obstacle avoidance, coding with AI) are available in Chinese for now; English versions are on the way.
 
 ---
@@ -659,11 +692,13 @@ Tap any arrow key to return to manual mode at any time.
 
 That motor's wires are reversed at the motor. Two fixes:
 - Power off and swap that motor's two wires at the motor end (if the motor wires are removable);
-- Or find `MOTOR_INVERT` near the top of `car_main.ino`, change that motor's `false` to `true` (order M1, M2, M3, M4), and reflash the UNO. **Remove the jumpers** before flashing.
+- Or find `MOTOR_INVERT` near the top of `car_main.ino`. The default is `{false, false, true, true}` (order M1, M2, M3, M4). **Flip** the value for the motor that turns the wrong way: `false` becomes `true`, `true` becomes `false`. Then reflash the UNO; **remove the jumpers** before flashing.
 
 #### 7-6 Pressing left turns the car right
 
-The left and right motor cables are swapped: check that the two left motors are in M1 and M2 and the two right motors are in M3 and M4.
+Forward and back are right, only left and right are swapped: the left and right motors are swapped. Two fixes:
+- Power off and swap the left and right motor cables (left pair in M1 and M2, right pair in M3 and M4);
+- Or find `MOTOR_SIDES_SWAPPED` near the top of `car_main.ino` and flip it (`true` to `false`, or `false` to `true`), then reflash the UNO (remove the jumpers first).
 
 ### Flashing
 
@@ -694,6 +729,7 @@ The first S3-CAM compile takes 5–10 minutes; that's normal. After small change
 
 #### 7-11 My phone can't find UNO-CAR-xxxx
 
+- **Is the antenna fitted?** Without it the signal is very weak and the hotspot disappears a short distance away.
 - Is the S3-CAM firmware flashed? Does the round screen show a QR code?
 - Press the S3-CAM's RST button, wait 10 seconds and search again.
 - Move closer to the car.
@@ -714,13 +750,14 @@ The S3-CAM and the UNO can't talk:
 #### 7-14 The page loads, but no video
 
 - Camera ribbon not fully inserted, or upside down: power off and reinsert it, lens facing up.
-- Tap 高清 (HD) once to switch resolution.
+- Tap **HD** once to switch resolution.
 - Reload the page.
 
 #### 7-15 Choppy video
 
+- **Is the antenna fitted?** Press the plug fully home, and keep the antenna off the battery, motors and metal parts.
 - Move closer to the car; avoid walls in between.
-- Turn 高清 (HD) off.
+- Turn **HD** off.
 - Too many WiFi networks nearby: in Settings, try having both car and phone join your home router.
 
 #### 7-16 The car suddenly stops while driving
@@ -736,7 +773,7 @@ The S3-CAM and the UNO can't talk:
 
 #### 7-18 I want to change the hotspot name or password
 
-Control page → 设置 (Settings) → vehicle; make the change and save. Remember a new password: if you forget it you'll have to reflash the firmware to restore the default.
+Control page → **Setup** → **Car**; make the change and save. Remember a new password: if you forget it you'll have to reflash the firmware to restore the default.
 
 <a id="faq19"></a>
 
@@ -746,6 +783,12 @@ Control page → 设置 (Settings) → vehicle; make the change and save. Rememb
 - Floor too shiny or too dark: use white paper or a light floor; the line must be black enough and wide enough.
 - Bends too sharp: make the bends gentler, or lower the speed.
 - Overshoots bends: increase `LINE_KP` in `car_main.ino`; if it wobbles a lot, decrease it. Reflash the UNO afterwards (remove the jumpers first).
+- First check that the line sensor reads correctly: on white paper each channel's indicator LED should be on; over the black line it should go off (the program reads white as 1 and black as 0). The 4 small boxes under the video show which channels are on the line. If the module has a blue **sensitivity knob**, turn it slowly with a small screwdriver until the LED is on over white and off over black.
+
+#### 7-20 The S3-CAM module feels hot
+
+- While the car streams video, the ESP32-S3 module runs at 40–55 °C (clearly warm to the touch). This is **normal**. The chip temperature is shown at the right of the web page's top bar; it turns yellow at 65 °C and red at 75 °C.
+- If it keeps climbing or is too hot to touch: power off and check for a short or a loose screw near the module; leave ventilation around the module in any enclosure; switch POWER off when you're not playing.
 
 ---
 
@@ -756,31 +799,33 @@ Control page → 设置 (Settings) → vehicle; make the change and save. Rememb
 ### ⚠️ Electrical safety (must read)
 
 1. **Turn the POWER switch off before plugging or unplugging anything**, including motor cables, sensor cables, the screen and the camera ribbon.
-2. **Use only 18650 cells or battery boxes with a protection circuit.** Never use cells that are torn, swollen or have been dropped.
-3. **Charge with the matching charger and stay nearby while charging.** Unplug when full; never charge overnight.
+2. **Use only 18650 cells or battery boxes with a protection circuit.** Never use cells that are torn, swollen or have been dropped. Buy flat-top or button-top cells to suit the battery box; the two cells must be the **same brand, same batch and equally charged**. Never mix old and new cells.
+3. **Charge with a dedicated Li-ion charger** (a single-cell 18650 charger that stops at 4.2 V) and **stay nearby while charging.** Unplug when full; never charge overnight or on a bed or sofa.
 4. If you won't play for a while, take the cells out of the car.
 5. Don't let metal screws, standoffs or wire ends fall onto a powered board.
-6. Children should power the car for the first time with an adult present.
+6. Children should power the car for the first time with an adult present. This kit is recommended for **ages 10 and up** with adult supervision (follow the age marking on the package).
+7. The kit contains small parts such as screws and nuts. **Keep them away from children under 3**: choking hazard.
 
 ### ⚠️ Flashing
 
-7. **Remove the D0 and D1 jumpers before flashing the UNO, and put them back afterwards.** This is the step people forget most.
-8. When flashing the S3-CAM, turn the POWER switch off, unplug the 4-wire cable from the S3-CAM, and power it from the Type-C cable only.
-9. Don't unplug anything in the middle of flashing.
+8. **Remove the D0 and D1 jumpers before flashing the UNO, and put them back afterwards.** This is the step people forget most.
+9. When flashing the S3-CAM, turn the POWER switch off, unplug the 4-wire cable from the S3-CAM, and power it from the Type-C cable only.
+10. Don't unplug anything in the middle of flashing.
 
 ### ⚠️ Driving
 
-10. Lift the car off the ground for the first power-on and the first motor test.
-11. Set the speed to about 50% for your first drive; raise it once you're used to it.
-12. Don't drive near stairs, table edges or water; don't hit people or pets.
-13. If the car gets stuck and the wheels can't turn, stop right away: stalled motors heat up.
-14. The motors and servo have plastic gears inside; don't force the wheels or the servo by hand.
+11. Lift the car off the ground for the first power-on and the first motor test.
+12. Set the speed to about 50% for your first drive; raise it once you're used to it.
+13. Don't drive near stairs, table edges or water; don't hit people or pets.
+14. If the car gets stuck and the wheels can't turn, stop right away: stalled motors heat up.
+15. The motors and servo have plastic gears inside; don't force the wheels or the servo by hand.
 
 ### ⚠️ Care
 
-15. Wipe a dirty camera lens gently with a glasses cloth.
-16. The line sensor misreads if its height changes; once it's set, leave it alone.
-17. When taking things apart, remember where each cable goes; if unsure, check the table in Chapter 3.
+16. Wipe a dirty camera lens gently with a glasses cloth.
+17. The line sensor misreads if its height changes; once it's set, leave it alone.
+18. When taking things apart, remember where each cable goes; if unsure, check the table in Chapter 3.
+19. Always drive with the WiFi antenna fitted. Don't plug and unplug the antenna again and again; to remove it, pinch the plug and pull it straight up, never by the lead.
 
 ---
 
@@ -800,6 +845,7 @@ Control page → 设置 (Settings) → vehicle; make the change and save. Rememb
 | POWER | Power switch | — | — |
 | RST | UNO reset button | — | — |
 | S3-CAM screen header | Round screen | GND VCC SCL SDA RES DC CS BLK | Same-name pins on the screen |
+| S3-CAM antenna socket | WiFi antenna | IPEX | 2.4 GHz external antenna, required |
 
 ## Appendix B — Flashing settings quick reference
 
